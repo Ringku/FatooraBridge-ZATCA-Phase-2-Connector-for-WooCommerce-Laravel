@@ -8,8 +8,8 @@ they map platform data into the API's canonical document and display results.
 ### Architecture
 
 ```
-[product]-woocommerce/
-  [product]-woocommerce.php      bootstrap, HPOS compatibility declaration
+fatoorabridge-woocommerce/
+  fatoorabridge-woocommerce.php      bootstrap, HPOS compatibility declaration
   src/
     Admin/        settings page, connect screen, order meta box, sync log screen
     Api/          HTTP client (wp_remote_*), auth, retries, error mapping
@@ -68,13 +68,13 @@ sequenceDiagram
 
 ## 2. Laravel SDK
 
-Package `[vendor]/[product]-laravel` builds on a framework-agnostic core `[vendor]/[product]-php`, so
+Package `[vendor]/fatoorabridge-laravel` builds on a framework-agnostic core `[vendor]/fatoorabridge-php`, so
 plain PHP apps can use it too (§1, "custom PHP applications").
 
 ```
 php-core/                         laravel/
   Client.php (PSR-18 HTTP)          ServiceProvider (config, binding, facade)
-  Resources/Invoices.php            config/[product].php
+  Resources/Invoices.php            config/fatoorabridge.php
   Resources/CreditNotes.php         Facade: Zatca::invoices()->create(...)
   Resources/DebitNotes.php          Webhook route macro + middleware (verify signature)
   Resources/Validation.php          Events: WebhookReceived, InvoiceCleared, ...

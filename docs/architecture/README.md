@@ -1,9 +1,11 @@
-# Mizan (codename) — Architecture Package (Phase 1)
+# FatooraBridge — Architecture Package (Phase 1)
 
-> Status: **APPROVED 2026-10-06** (D8 legal confirmation pending). Codename: `Mizan`.
+**FatooraBridge — ZATCA Phase 2 Connector for WooCommerce & Laravel**
+
+> Status: **APPROVED 2026-10-06** (D8 legal confirmation pending). Product name: **FatooraBridge**.
 > Date: 2026-10-05
 
-[PRODUCT NAME] is **ZATCA e-invoicing integration infrastructure**: one central compliance engine
+FatooraBridge is **ZATCA e-invoicing integration infrastructure**: one central compliance engine
 behind multiple integrations (REST API, WooCommerce plugin, Laravel SDK). It is *not* positioned as
 "ZATCA certified/approved software" (see §62 of the brief).
 
@@ -52,8 +54,14 @@ These are the irreversible or expensive-to-reverse choices. Each has a recommend
 | D7 | Private key custody | ✅ **APPROVED 2026-10-06:** **Envelope encryption behind a `KeyVault` interface.** Local driver for dev; AWS KMS / Vault drivers for production. Keys decrypted only in signing-worker memory. | KMS-native asymmetric signing (AWS KMS supports `ECC_SECG_P256K1`): possible later, complicates CSR generation |
 | D8 | Hosting region / data residency | ✅ **TARGET APPROVED 2026-10-06:** a Saudi Arabia (in-Kingdom) cloud region is the target. Infrastructure stays cloud-agnostic (containers, S3-compatible storage, KMS/Vault interface). ⏳ Final legal decision (PDPL, retention) is still pending. | — |
 | D9 | Synchronous vs async issuance | ✅ **APPROVED 2026-10-06:** **Issue synchronously** (validate → number → hash → sign → QR, target < 300 ms). **Submit to ZATCA asynchronously.** | Fully async: the WooCommerce QR can't be shown immediately |
-| D10 | Product name | ✅ **Temporary codename: `Mizan`** (internal only, never shown to customers). All tenant-facing branding comes from config or white-label settings, so the final name is a config change. | — |
+| D10 | Product name | ✅ **FatooraBridge — ZATCA Phase 2 Connector for WooCommerce & Laravel** (2026-10-06). ⚠️ "Fatoora" is also the name of ZATCA's own platform. Trademark check and a non-affiliation disclaimer are needed before launch (§2, §62). Branding stays in config, so a rename stays cheap. | — |
 | — | ZATCA sandbox | ✅ Sandbox account will be obtained and used (Phases 9–11) | — |
+
+## Languages
+
+- **Product UI, PDFs, emails, error explanations:** Arabic (RTL) and English (LTR) at launch. Translation keys and RTL-aware layout make more locales a content task, not a code change.
+- **Invoice content:** follows the XML standard and Data Dictionary (Arabic requirements for invoice fields → verify in Phase 4/5).
+- **Code:** PHP (platform, WooCommerce plugin, SDKs), TypeScript (dashboard), Java only inside the official ZATCA SDK sidecar.
 
 ## Guiding constraints (from the brief)
 
