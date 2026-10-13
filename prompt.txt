@@ -2,7 +2,7 @@ You are a senior Principal Software Architect, Full-Stack SaaS Engineer, Laravel
 
 Your task is to design and build a production-ready, scalable SaaS product called:
 
-**[PRODUCT NAME] — ZATCA E-Invoicing Integration Platform**
+**FatooraBridge — ZATCA E-Invoicing Integration Platform**
 
 The product must NOT be designed merely as a simple WooCommerce plugin.
 
