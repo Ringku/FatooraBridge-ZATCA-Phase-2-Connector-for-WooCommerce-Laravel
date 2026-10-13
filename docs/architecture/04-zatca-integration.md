@@ -17,7 +17,7 @@ Verification pass of 2026-10-05. **Status legend:**
 | Z2 | Latest **Data Dictionary** is *vF dated 2023-05-19* (xlsx) | OFFICIAL | Same page |
 | Z3 | **Security Features Implementation Standards v1.2** (2023-05-19) | OFFICIAL (document exists); latest-version status CORROBORATED | zatca.gov.sa PDF. Confirm no newer version at Phase 7 kickoff. |
 | Z4 | XML cryptographic stamp = **XAdES** enveloped signature (ETSI EN 319 132-1), **ECDSA on secp256k1 with SHA-256** | CORROBORATED | Read Security Standard v1.2 in full in Phase 7 |
-| Z5 | Gateway base URLs: `https://gw-fatoora.zatca.gov.sa/e-invoicing/{developer-portal \| simulation \| core}` | CORROBORATED | ZATCA developer community forum. Confirm in the Developer Portal API docs (sandbox.zatca.gov.sa). |
+| Z5 | Gateway base URLs: `https://gw-fatoora.zatca.gov.sa/e-invoicing/{developer-portal \| simulation \| core}` | CORROBORATED | ZATCA developer community forum. Forum also reports the legacy `gw-apic-gov.gazt.gov.sa` host was decommissioned on 14 Sep 2025. Confirm in the Developer Portal API docs (sandbox.zatca.gov.sa). |
 | Z6 | Endpoints: `POST /compliance` (CSR → compliance CSID), `POST /compliance/invoices` (compliance checks), `POST /production/csids` (production CSID), `POST /invoices/reporting/single`, `POST /invoices/clearance/single` | CORROBORATED | Same as Z5 |
 | Z7 | Headers: `OTP` on compliance CSID request; `Accept-Version: V2`; HTTP Basic auth with `binarySecurityToken` as username and `secret` as password | CORROBORATED | Same as Z5 |
 | Z8 | `Clearance-Status` header semantics on the clearance endpoint; `Accept-Language` | REQUIRES OFFICIAL ZATCA VERIFICATION | API spec |

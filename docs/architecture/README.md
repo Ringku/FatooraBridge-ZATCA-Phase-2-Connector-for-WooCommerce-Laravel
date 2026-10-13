@@ -1,6 +1,6 @@
 # FatooraBridge — Architecture Package (Phase 1)
 
-**FatooraBridge — ZATCA Phase 2 Connector for WooCommerce & Laravel**
+**FatooraBridge — ZATCA E-Invoicing Integration Platform**
 
 > Status: **APPROVED 2026-10-06** (D8 legal confirmation pending). Product name: **FatooraBridge**.
 > Date: 2026-10-05
@@ -54,7 +54,7 @@ These are the irreversible or expensive-to-reverse choices. Each has a recommend
 | D7 | Private key custody | ✅ **APPROVED 2026-10-06:** **Envelope encryption behind a `KeyVault` interface.** Local driver for dev; AWS KMS / Vault drivers for production. Keys decrypted only in signing-worker memory. | KMS-native asymmetric signing (AWS KMS supports `ECC_SECG_P256K1`): possible later, complicates CSR generation |
 | D8 | Hosting region / data residency | ✅ **TARGET APPROVED 2026-10-06:** a Saudi Arabia (in-Kingdom) cloud region is the target. Infrastructure stays cloud-agnostic (containers, S3-compatible storage, KMS/Vault interface). ⏳ Final legal decision (PDPL, retention) is still pending. | — |
 | D9 | Synchronous vs async issuance | ✅ **APPROVED 2026-10-06:** **Issue synchronously** (validate → number → hash → sign → QR, target < 300 ms). **Submit to ZATCA asynchronously.** | Fully async: the WooCommerce QR can't be shown immediately |
-| D10 | Product name | ✅ **FatooraBridge — ZATCA Phase 2 Connector for WooCommerce & Laravel** (2026-10-06). ⚠️ "Fatoora" is also the name of ZATCA's own platform. Trademark check and a non-affiliation disclaimer are needed before launch (§2, §62). Branding stays in config, so a rename stays cheap. | — |
+| D10 | Product name | ✅ **FatooraBridge — ZATCA E-Invoicing Integration Platform** (final 2026-10-13; chosen over "FatooraKit"). "Bridge" matches the integration-infrastructure positioning. The tagline names no single platform and no "Phase 2", so it doesn't date. Product lines: *FatooraBridge for WooCommerce*, *FatooraBridge Laravel SDK*, *FatooraBridge API*. No existing product with either name was found in a web search on 2026-10-13 (not a trademark search). ⚠️ "Fatoora" is also the name of ZATCA's own platform. Trademark check and a non-affiliation disclaimer are needed before launch (§2, §62). Branding stays in config, so a rename stays cheap. | — |
 | — | ZATCA sandbox | ✅ Sandbox account will be obtained and used (Phases 9–11) | — |
 
 ## Languages
