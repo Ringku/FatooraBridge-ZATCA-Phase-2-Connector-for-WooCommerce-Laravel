@@ -41,5 +41,6 @@ final readonly class CanonicalDocument
         public ?string $supplyDate = null,
         public ?BigDecimal $exchangeRate = null,
         public ?array $payment = null,
+        public TransactionFlags $flags = new TransactionFlags,
     ) {}
 }

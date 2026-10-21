@@ -12,7 +12,7 @@
 
 | ID | Item | Current working assumption (to verify) | Status |
 |----|------|----------------------------------------|--------|
-| Z-DOC-01 | Current XML Implementation Standard version | v1.2 (2023-05-19) | UNVERIFIED-LATEST |
+| Z-DOC-01 | Current XML Implementation Standard version | v1.2 (2023-05-19); official PDF archived in `docs/zatca-sources/` (SHA-256 `5aa15ff9…2685e`). No newer version found on 2026-10-21 | VERIFIED (content); re-check for newer versions |
 | Z-DOC-02 | Current Security Features Implementation Standards version | v1.2 (2023-05-19) | UNVERIFIED-LATEST |
 | Z-DOC-03 | Current Data Dictionary version | unknown | OPEN |
 | Z-DOC-04 | Current SDK version, licence, redistribution terms | unknown | OPEN |
@@ -34,17 +34,18 @@
 | Z-ONB-01 | Required compliance-check document set | depends on capability flags | OPEN |
 | Z-ONB-02 | How to perform a non-polluting production connection test | unknown | OPEN |
 | Z-SEC-01 | Signature algorithm, digest, canonicalization | ECDSA-SHA256, XAdES-style, C14N per SFIS | OPEN |
-| Z-SEC-02 | Elements excluded before hashing | UBLExtensions, QR reference, Signature (per SFIS understanding) | OPEN |
-| Z-SEC-03 | ICV & PIH chain rules (scope, first-document PIH value) | per EGS unit across all doc types | OPEN |
+| Z-SEC-02 | Elements excluded before hashing | Remove `ext:UBLExtensions`, the `cac:AdditionalDocumentReference` with ID `QR` and `cac:Signature`; canonicalize with C14N11; SHA-256; base64 (XML Std v1.2 BR-KSA-26). Cross-check with the Security Features standard pending | VERIFIED (XML Std); SFIS cross-check OPEN |
+| Z-SEC-03 | ICV & PIH chain rules (scope, first-document PIH value) | ICV mandatory, digits only (BR-KSA-33/34); first PIH = base64 of the SHA-256 hex of "0" (BR-KSA-26, unit-tested). Chain scope per EGS unit still to confirm in SFIS | PARTIAL |
 | Z-SEC-04 | Expected handling of chain breaks / recovery | unknown | OPEN |
 | Z-QR-01 | QR TLV tag list & which tags apply to standard vs simplified | tags 1–9 (phase 2) per SFIS understanding | OPEN |
 | Z-QR-02 | Max QR size / encoding constraints | unknown | OPEN |
-| Z-XML-01 | Root element for credit/debit notes & type codes | `Invoice` root with type codes 388/381/383 (to verify) | OPEN |
-| Z-XML-02 | Invoice transaction subtype code structure | 7-char flag string (to verify) | OPEN |
-| Z-XML-03 | VAT category codes & exemption reason codes | S/Z/E/O seeded from UNCL5305/EN 16931 (`TaxCategorySeeder`); ZATCA exemption code list not seeded | OPEN |
-| Z-XML-04 | Rounding rules & tolerances | `config/fatoora.php` → `calculation`: scale 2, half-up, VAT per line (per-category also implemented) | OPEN |
-| Z-XML-05 | Credit/debit note reason & billing reference requirements | unknown | OPEN |
-| Z-XML-06 | Buyer data requirements for standard vs simplified; VAT number format | Standard requires a buyer (internal rule); VAT number pattern `^3\d{13}3$` in `config/fatoora.php` | OPEN |
+| Z-XML-01 | Root element for credit/debit notes & type codes | `Invoice` message for all documents; 388 invoice, 381 credit note, 383 debit note, 386 prepayment (XML Std v1.2 §11.2.1) | VERIFIED |
+| Z-XML-02 | Invoice transaction subtype code structure | `NNPNESB`: 01/02 subtype, then third party, nominal, export, summary, self-billed (BR-KSA-06); simplified allows only third party, nominal, summary (BR-KSA-31) | VERIFIED |
+| Z-XML-03 | VAT category codes & exemption reason codes | S/Z/E/O and VATEX-SA-* codes with English texts seeded from XML Std v1.2 §11.2.4 (`TaxCategorySeeder`). Arabic texts could not be extracted from the PDF | PARTIAL (Arabic texts OPEN) |
+| Z-XML-04 | Rounding rules & tolerances | Half-up; totals at 2 decimals; category VAT rounded at document level, not summed from line VAT (§10); line gross and line allowance rounded separately (§9.3). Implemented with `vat_strategy=per_category` | VERIFIED |
+| Z-XML-05 | Credit/debit note reason & billing reference requirements | Reason (KSA-10) in `cac:PaymentMeans/cbc:InstructionNote` (BR-KSA-17); billing reference ID mandatory (BR-KSA-56) | VERIFIED |
+| Z-XML-06 | Buyer data requirements for standard vs simplified; VAT number format | VAT number 15 digits, first and last digit 3 (BR-KSA-40/44); standard: buyer name (BR-KSA-42), buyer VAT number or other ID with scheme (BR-KSA-14/81), address rules (BR-KSA-10/63). Enforcement belongs to Phase 6 | VERIFIED (rules); enforcement OPEN |
+| Z-XML-07 | Details not fixed by the XML standard text | ICV/PIH reference IDs `ICV`/`PIH`, PIH `mimeCode="text/plain"`, additional address number in `cbc:PlotIdentification`, empty `cac:AccountingCustomerParty` for simplified documents without a buyer, order of the two `cac:TaxTotal` elements. Needs the Data Dictionary and SDK sample XMLs | OPEN |
 | Z-BIZ-01 | Reporting deadline | 24h per third-party sources | OPEN |
 | Z-BIZ-02 | Integration wave applicability (thresholds) | do not encode; merchant self-declares | OPEN |
 | Z-BIZ-03 | Credit note kind must follow original invoice kind | unknown | OPEN |

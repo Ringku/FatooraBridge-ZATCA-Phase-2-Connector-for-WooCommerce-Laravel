@@ -95,6 +95,8 @@ Key services (interfaces in `ComplianceEngine/Contracts`):
 | `QrService` | TLV encode/decode; same input object as XML |
 | `SdkValidatorInterface` | Adapter to official SDK sidecar |
 
+**Implementation note (Phase 5):** instead of one PHP class per UBL aggregate, mappers build an immutable `UblNode` tree whose factories drop empty values, and `UblSerializer` writes it with DOM. This keeps XML structured (no string concatenation) without dozens of near-empty classes; element order is enforced by the UBL 2.1 XSD in Phase 6.
+
 **QR/XML consistency:** QR values are derived from the same `CanonicalDocument` + signature artifacts; a final `QrConsistencyRule` decodes the produced QR and compares it with the XML values. Mismatch = hard failure.
 
 ## 5. Validation layers

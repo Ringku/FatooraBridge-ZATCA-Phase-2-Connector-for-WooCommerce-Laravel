@@ -48,6 +48,13 @@ final class CreateDocument
     {
         $organizationId = $this->tenant->require();
         $errors = $this->checkTaxCategories($data);
+        $lines = $this->withOfficialExemptionTexts($data->lines);
+
+        // XML Implementation Standard v1.2 BR-KSA-73: a prepaid amount needs prepayment
+        // invoice references on extra lines, which are not supported yet.
+        if ($data->prepaid !== null && $data->prepaid->isPositive()) {
+            $errors[] = $this->error('PREPAYMENT_NOT_SUPPORTED', 'prepaid_amount', 'Prepaid amounts are not supported yet.', 'Omit prepaid_amount.');
+        }
 
         $buyer = $data->buyer;
         if ($data->customerId !== null) {
@@ -62,7 +69,7 @@ final class CreateDocument
 
         $policy = CalculationPolicy::fromConfig();
         try {
-            $result = $this->calculator->calculate($data->lines, $data->allowanceCharges, $policy, $data->prepaid);
+            $result = $this->calculator->calculate($lines, $data->allowanceCharges, $policy, $data->prepaid);
         } catch (CalculationFailed $e) {
             array_push($errors, ...array_map(fn ($error) => [...$error, 'severity' => 'error', 'source' => 'internal'], $e->errors));
         }
@@ -175,11 +182,11 @@ final class CreateDocument
     {
         $errors = [];
         $items = [
-            ...array_map(fn (LineInput $line, int $i) => ["lines.{$i}", $line->vatCategory, $line->vatRate, $line->exemptionReasonCode ?? $line->exemptionReasonText], $data->lines, array_keys($data->lines)),
+            ...array_map(fn (LineInput $line, int $i) => ["lines.{$i}", $line->vatCategory, $line->vatRate, $line], $data->lines, array_keys($data->lines)),
             ...array_map(fn (AllowanceChargeInput $item, int $i) => ["allowance_charges.{$i}", $item->vatCategory, $item->vatRate, null], $data->allowanceCharges, array_keys($data->allowanceCharges)),
         ];
 
-        foreach ($items as [$field, $category, $rate, $exemptionReason]) {
+        foreach ($items as [$field, $category, $rate, $line]) {
             if (! $this->taxCategories->exists($category)) {
                 $errors[] = $this->error('UNKNOWN_VAT_CATEGORY', "{$field}.vat_category", "Unknown VAT category '{$category}'.", 'Use one of: '.implode(', ', $this->taxCategories->codes()).'.');
 
@@ -190,16 +197,73 @@ final class CreateDocument
                 $errors[] = $this->requiresPositiveRateError($category, "{$field}.vat_rate");
             }
 
-            $isLine = str_starts_with($field, 'lines.');
-            if ($isLine && $this->taxCategories->requiresExemptionReason($category) && $exemptionReason === null) {
-                $errors[] = $this->error('EXEMPTION_REASON_REQUIRED', "{$field}.exemption_reason_code", "VAT category {$category} needs an exemption reason code or text.");
-            }
-            if ($isLine && ! $this->taxCategories->requiresExemptionReason($category) && $exemptionReason !== null) {
-                $errors[] = $this->error('EXEMPTION_REASON_NOT_ALLOWED', "{$field}.exemption_reason_code", "VAT category {$category} does not take an exemption reason.");
+            if ($line !== null) {
+                array_push($errors, ...$this->checkExemptionReason($line, $category, $field));
             }
         }
 
         return $errors;
+    }
+
+    /**
+     * Z, E and O lines need a ZATCA VATEX code for their category (BR-KSA-CL-04); the text
+     * must be the official one, except for free-text codes such as VATEX-SA-OOS (BR-KSA-83).
+     *
+     * @return list<array<string, string>>
+     */
+    private function checkExemptionReason(LineInput $line, string $category, string $field): array
+    {
+        $code = $line->exemptionReasonCode;
+
+        if (! $this->taxCategories->requiresExemptionReason($category)) {
+            return $code === null && $line->exemptionReasonText === null ? [] : [
+                $this->error('EXEMPTION_REASON_NOT_ALLOWED', "{$field}.exemption_reason_code", "VAT category {$category} does not take an exemption reason."),
+            ];
+        }
+
+        $allowed = 'Use one of: '.implode(', ', $this->taxCategories->exemptionCodesFor($category)).'.';
+        if ($code === null) {
+            return [$this->error('EXEMPTION_REASON_REQUIRED', "{$field}.exemption_reason_code", "VAT category {$category} needs a VAT exemption reason code.", $allowed)];
+        }
+        if (! $this->taxCategories->isExemptionCodeFor($code, $category)) {
+            return [$this->error('EXEMPTION_REASON_CODE_INVALID', "{$field}.exemption_reason_code", "'{$code}' is not an exemption reason code for VAT category {$category}.", $allowed)];
+        }
+        if ($this->taxCategories->exemptionRequiresFreeText($code) && blank($line->exemptionReasonText)) {
+            return [$this->error('EXEMPTION_REASON_TEXT_REQUIRED', "{$field}.exemption_reason_text", "Exemption reason {$code} needs your own explanation in exemption_reason_text.")];
+        }
+
+        return [];
+    }
+
+    /**
+     * Replaces client text with the official reason text for fixed-text exemption codes, so
+     * the stored document (and its XML) always carries the text the standard requires.
+     *
+     * @param  list<LineInput>  $lines
+     * @return list<LineInput>
+     */
+    private function withOfficialExemptionTexts(array $lines): array
+    {
+        return array_map(function (LineInput $line) {
+            $code = $line->exemptionReasonCode;
+            if ($code === null || ! $this->taxCategories->isExemptionCodeFor($code, $line->vatCategory) || $this->taxCategories->exemptionRequiresFreeText($code)) {
+                return $line;
+            }
+
+            return new LineInput(
+                name: $line->name,
+                quantity: $line->quantity,
+                unitPrice: $line->unitPrice,
+                vatCategory: $line->vatCategory,
+                vatRate: $line->vatRate,
+                discount: $line->discount,
+                nameAr: $line->nameAr,
+                unitCode: $line->unitCode,
+                exemptionReasonCode: $code,
+                exemptionReasonText: $this->taxCategories->exemptionText($code),
+                productId: $line->productId,
+            );
+        }, $lines);
     }
 
     /** @return array<string, string> */

@@ -43,7 +43,7 @@ class DocumentLifecycleTest extends TestCase
                 'number' => 'INV-100', 'kind' => 'simplified', 'issue_date' => '2026-10-21', 'issue_time' => '09:30:00', 'currency' => 'SAR',
                 'lines' => [
                     ['name' => 'A', 'quantity' => '3', 'unit_price' => '19.99', 'discount' => '1.00', 'vat_category' => 'S', 'vat_rate' => '15'],
-                    ['name' => 'B', 'quantity' => '1', 'unit_price' => '7.50', 'vat_category' => 'E', 'vat_rate' => '0', 'exemption_reason_code' => 'EXAMPLE'],
+                    ['name' => 'B', 'quantity' => '1', 'unit_price' => '7.50', 'vat_category' => 'E', 'vat_rate' => '0', 'exemption_reason_code' => 'VATEX-SA-29'],
                 ],
                 'allowance_charges' => [['type' => 'charge', 'amount' => '5.00', 'vat_category' => 'S', 'vat_rate' => '15', 'reason' => 'Delivery']],
             ])->assertStatus(202)->json('data.id');

@@ -46,6 +46,16 @@ class TotalsCalculatorTest extends TestCase
     }
 
     #[Test]
+    public function line_gross_and_line_allowance_are_rounded_separately(): void
+    {
+        // XML Implementation Standard v1.2 §9.3: round(10.005) - round(0.004) = 10.01 - 0.00,
+        // not round(10.005 - 0.004) = 10.00.
+        $result = $this->calculator->calculate([$this->line('1', '10.005', discount: '0.004')], [], $this->policy());
+
+        $this->assertSame('10.01', (string) $result->lines[0]->netAmount);
+    }
+
+    #[Test]
     public function quantities_and_prices_keep_full_precision_until_rounding(): void
     {
         $result = $this->calculator->calculate([$this->line('3', '33.333333')], [], $this->policy());

@@ -20,14 +20,21 @@ return [
     ],
 
     /*
-    | Interim calculation policy until compliance versions carry it (Phase 5).
-    | REQUIRES OFFICIAL ZATCA VERIFICATION (register item Z-XML-04): rounding mode,
-    | amount scale and whether VAT is computed per line or per category.
+    | Calculation policy. Verified against XML Implementation Standard v1.2 (2023-05-19) §10:
+    | half-up rounding, document totals at two decimals, and VAT category amounts rounded on
+    | document level rather than summed from rounded line VAT (register item Z-XML-04).
     */
     'calculation' => [
         'scale' => 2,
         'rounding' => 'half_up',
-        'vat_strategy' => 'per_line', // per_line | per_category
+        'vat_strategy' => 'per_category', // per_category (spec) | per_line
+    ],
+
+    'xml' => [
+        // Used only when a document has no compliance version yet; see ComplianceVersionSeeder.
+        'default_mapper' => 'zatca-ubl-1.2',
+        // Unit of measure when a line has none (UN/ECE Rec 20 recommended, §11.2.6; PCE as in the §9.3 examples).
+        'default_unit_code' => 'PCE',
     ],
 
     'validation' => [

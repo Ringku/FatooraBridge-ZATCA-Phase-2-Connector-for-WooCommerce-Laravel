@@ -62,7 +62,9 @@ final class TotalsCalculator
                 $errors[] = ['code' => 'LINE_DISCOUNT_EXCEEDS_GROSS', 'field' => "lines.{$i}.discount", 'message' => 'The discount is larger than quantity x unit price.'];
             }
 
-            $net = $round($gross->minus($discount));
+            // XML Implementation Standard v1.2 §9.3: quantity x price and the line allowance
+            // are each rounded to two decimals before the line net amount is formed.
+            $net = $round($gross)->minus($round($discount));
             $vat = $vatOf($net, $line->vatRate);
             $addToGroup($line->vatCategory, $line->vatRate, $net, $vat, $line->exemptionReasonCode, $line->exemptionReasonText, "lines.{$i}");
 

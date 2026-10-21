@@ -38,7 +38,7 @@ class InvoiceApiTest extends TestCase
         $response = $this->createInvoice([
             'lines' => [
                 ['name' => 'Coffee', 'quantity' => '2', 'unit_price' => '12.50', 'vat_category' => 'S', 'vat_rate' => '15.00'],
-                ['name' => 'Book', 'quantity' => '1', 'unit_price' => '40', 'vat_category' => 'Z', 'vat_rate' => '0', 'exemption_reason_text' => 'Zero-rated supply'],
+                ['name' => 'Book', 'quantity' => '1', 'unit_price' => '40', 'vat_category' => 'Z', 'vat_rate' => '0', 'exemption_reason_code' => 'VATEX-SA-32'],
             ],
         ]);
 
@@ -107,6 +107,36 @@ class InvoiceApiTest extends TestCase
             ->assertJsonFragment(['source' => 'internal']);
 
         $this->assertSame(0, DB::table('documents')->count());
+    }
+
+    #[Test]
+    public function exemption_reasons_use_zatca_codes_and_official_texts(): void
+    {
+        $response = $this->createInvoice(['lines' => [
+            ['name' => 'Export', 'quantity' => '1', 'unit_price' => '10', 'vat_category' => 'Z', 'vat_rate' => '0', 'exemption_reason_code' => 'VATEX-SA-32', 'exemption_reason_text' => 'my own words'],
+            ['name' => 'Fee', 'quantity' => '1', 'unit_price' => '5', 'vat_category' => 'O', 'vat_rate' => '0', 'exemption_reason_code' => 'VATEX-SA-OOS', 'exemption_reason_text' => 'Municipal fee collected on behalf'],
+        ]])->assertStatus(202);
+
+        // Fixed-text codes always carry the official text (BR-KSA-83); OOS keeps the taxpayer's text.
+        $response->assertJsonPath('data.lines.0.exemption_reason_text', 'Export of goods')
+            ->assertJsonPath('data.lines.1.exemption_reason_text', 'Municipal fee collected on behalf')
+            ->assertJsonFragment(['category' => 'Z', 'exemption_reason_code' => 'VATEX-SA-32', 'exemption_reason_text' => 'Export of goods']);
+
+        $this->createInvoice(['lines' => [
+            ['name' => 'A', 'quantity' => '1', 'unit_price' => '10', 'vat_category' => 'E', 'vat_rate' => '0', 'exemption_reason_code' => 'VATEX-SA-32'],
+            ['name' => 'B', 'quantity' => '1', 'unit_price' => '10', 'vat_category' => 'O', 'vat_rate' => '0', 'exemption_reason_code' => 'VATEX-SA-OOS'],
+        ]])
+            ->assertStatus(422)
+            ->assertJsonFragment(['code' => 'EXEMPTION_REASON_CODE_INVALID', 'field' => 'lines.0.exemption_reason_code'])
+            ->assertJsonFragment(['code' => 'EXEMPTION_REASON_TEXT_REQUIRED', 'field' => 'lines.1.exemption_reason_text']);
+    }
+
+    #[Test]
+    public function prepaid_amounts_are_refused_until_prepayment_references_are_supported(): void
+    {
+        $this->createInvoice(['prepaid_amount' => '10.00'])
+            ->assertStatus(422)
+            ->assertJsonFragment(['code' => 'PREPAYMENT_NOT_SUPPORTED']);
     }
 
     #[Test]
@@ -240,7 +270,7 @@ class InvoiceApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.type', 'created')
             ->assertJsonPath('data.0.to_status', 'QUEUED')
-            ->assertJsonPath('data.0.data.calculation_policy.vat_strategy', 'per_line');
+            ->assertJsonPath('data.0.data.calculation_policy.vat_strategy', 'per_category');
     }
 
     #[Test]

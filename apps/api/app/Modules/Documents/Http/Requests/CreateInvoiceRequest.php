@@ -65,11 +65,12 @@ class CreateInvoiceRequest extends FormRequest
             'lines.*.name_ar' => ['nullable', 'string', 'max:1000'],
             'lines.*.quantity' => ['required', new DecimalString(self::MAX_QUANTITY_SCALE, '0', minExclusive: true)],
             'lines.*.unit_price' => ['required', new DecimalString(self::MAX_PRICE_SCALE, '0')],
-            'lines.*.discount' => ['nullable', new DecimalString(self::MAX_PRICE_SCALE, '0')],
+            // A line allowance is an amount (BT-136): two decimals at most.
+            'lines.*.discount' => ['nullable', new DecimalString($amountScale, '0')],
             'lines.*.unit_code' => ['nullable', 'string', 'max:16'],
             'lines.*.vat_category' => ['required', 'string', 'max:8'],
             'lines.*.vat_rate' => ['required', new DecimalString(2, '0', '100')],
-            'lines.*.exemption_reason_code' => ['nullable', 'string', 'max:32'],
+            'lines.*.exemption_reason_code' => ['nullable', 'string', 'max:32', 'regex:/^[A-Z0-9-]+$/'],
             'lines.*.exemption_reason_text' => ['nullable', 'string', 'max:1000'],
             'lines.*.product_id' => ['nullable', 'uuid'],
 
@@ -110,7 +111,7 @@ class CreateInvoiceRequest extends FormRequest
                 unitPrice: Decimal::parse($line['unit_price'], self::MAX_PRICE_SCALE),
                 vatCategory: strtoupper($line['vat_category']),
                 vatRate: Decimal::parse($line['vat_rate'], 2),
-                discount: isset($line['discount']) ? Decimal::parse($line['discount'], self::MAX_PRICE_SCALE) : null,
+                discount: isset($line['discount']) ? Decimal::parse($line['discount'], (int) config('fatoora.calculation.scale')) : null,
                 nameAr: $line['name_ar'] ?? null,
                 unitCode: $line['unit_code'] ?? null,
                 exemptionReasonCode: $line['exemption_reason_code'] ?? null,
