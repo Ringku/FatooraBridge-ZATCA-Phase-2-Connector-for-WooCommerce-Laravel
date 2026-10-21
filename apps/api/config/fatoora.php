@@ -48,6 +48,26 @@ return [
         'auto' => (bool) env('FATOORA_SIGN_AUTOMATICALLY', true),
     ],
 
+    /*
+    | Reporting / clearance (docs/architecture/05 §3-4). Routes per invoice kind follow the
+    | Detailed Technical Guideline §4.3; ZATCA can switch clearance off (HTTP 303), in which case
+    | standard documents are reported with Clearance-Status 0 (register Z-API-07).
+    */
+    'submission' => [
+        // Submit signed documents automatically (documents.auto_submit can opt out per document).
+        'auto' => (bool) env('FATOORA_SUBMIT_AUTOMATICALLY', true),
+        'channels' => ['standard' => 'clearance', 'simplified' => 'reporting'],
+        'timeout_seconds' => (int) env('FATOORA_ZATCA_TIMEOUT', 30),
+        // Transient failures (timeouts, 5xx, 429): HTTP exchanges per retry round, then FAILED.
+        'max_attempts' => (int) env('FATOORA_SUBMIT_MAX_ATTEMPTS', 8),
+        // Wait before attempt 2, 3, ... (the last value repeats); ~21h in total, inside the
+        // 24-hour reporting window (register Z-BIZ-01).
+        'backoff_seconds' => [60, 300, 900, 3600, 10800, 21600, 43200],
+        'jitter_percent' => 20,
+        // A claim older than this is treated as a crashed worker and resent (same signed XML).
+        'stale_after_seconds' => (int) env('FATOORA_SUBMIT_STALE_AFTER', 600),
+    ],
+
     // Private disk for signed XML and PDFs (S3-compatible in production).
     'artifacts' => [
         'disk' => env('FATOORA_ARTIFACT_DISK', 'local'),

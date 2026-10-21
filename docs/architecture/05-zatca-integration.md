@@ -84,6 +84,8 @@ Prompt status mapping: `PENDING`=`QUEUED`, plus `SUBMITTED`, `CLEARED`, `REPORTE
 
 **Ambiguous timeouts:** if a request may have reached ZATCA but no response arrived, we must not blindly resend a *different* payload. The retry resends the **identical signed XML** (same UUID/hash), which is safe to reprocess; how ZATCA treats a duplicate UUID submission — **VERIFY Z-API-09**.
 
+**Implementation (Phase 10):** `SIGNED → SUBMITTED` happens when a worker claims the submission (`in_flight`); a timeout leaves the document `RETRYING` and the identical XML is resent, which ZATCA answers as a duplicate (409/208, treated as success). A claim older than `stale_after_seconds` is a crashed worker and is resent by the dispatcher, so `PARTIALLY_PROCESSED` is not used yet. Unknown answers go `SUBMITTED → FAILED` directly.
+
 ### Failure classification
 
 | Class | Examples | Action |

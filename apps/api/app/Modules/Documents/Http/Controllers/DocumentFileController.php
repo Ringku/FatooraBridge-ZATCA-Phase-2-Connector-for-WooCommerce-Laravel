@@ -13,6 +13,7 @@ use App\Modules\Documents\Infrastructure\ArtifactStore;
 use App\Support\Http\ApiException;
 use App\Support\Http\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
@@ -52,15 +53,21 @@ class DocumentFileController extends Controller
         ]);
     }
 
-    public function xml(string $id, ArtifactStore $artifacts, CanonicalDocumentFactory $canonical): Response
+    /**
+     * The XML to share with the buyer: the ZATCA-cleared XML once clearance succeeded, else our
+     * signed XML. ?variant=signed always returns the signed XML as we sent it.
+     */
+    public function xml(Request $request, string $id, ArtifactStore $artifacts, CanonicalDocumentFactory $canonical): Response
     {
         $document = $this->signed($id);
-        $xml = $artifacts->get($document, 'signed_xml') ?? throw ApiException::notFound();
+        $variant = $request->query('variant') !== 'signed' && $artifacts->has($document, 'cleared_xml') ? 'cleared' : 'signed';
+        $xml = $artifacts->get($document, "{$variant}_xml") ?? throw ApiException::notFound();
 
         return new Response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="'.XmlEngine::fileName($canonical->fromModel($document)).'"',
             'X-Content-Type-Options' => 'nosniff',
+            'X-Fatoora-Xml-Variant' => $variant,
         ]);
     }
 

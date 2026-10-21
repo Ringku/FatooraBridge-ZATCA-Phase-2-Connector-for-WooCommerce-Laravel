@@ -47,7 +47,7 @@ class IntegrityConstraintsTest extends TestCase
             'organization_id' => $org,
             'document_id' => $doc,
             'channel' => 'reporting',
-            'status' => 'PENDING',
+            'status' => 'pending',
             'created_at' => now(),
             'updated_at' => now(),
         ]);

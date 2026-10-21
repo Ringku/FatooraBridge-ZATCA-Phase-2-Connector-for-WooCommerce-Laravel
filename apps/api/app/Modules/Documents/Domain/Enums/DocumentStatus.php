@@ -32,7 +32,7 @@ enum DocumentStatus: string
             self::Signed => [self::Submitted, self::PartiallyProcessed],
             self::Submitted => [
                 self::Reported, self::ReportedWithWarnings, self::Cleared, self::ClearedWithWarnings,
-                self::Rejected, self::Retrying,
+                self::Rejected, self::Retrying, self::Failed,
             ],
             self::Retrying => [self::Submitted, self::Failed],
             self::Failed => [self::Retrying],

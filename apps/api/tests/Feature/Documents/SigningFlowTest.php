@@ -36,7 +36,7 @@ class SigningFlowTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        config(['fatoora.validation.sdk.run_on_create' => false]);
+        config(['fatoora.validation.sdk.run_on_create' => false, 'fatoora.submission.auto' => false]);
         $this->seedAccessControl();
         $this->seed(TaxCategorySeeder::class);
 

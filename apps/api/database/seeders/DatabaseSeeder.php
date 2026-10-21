@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ComplianceVersionSeeder::class,
             TaxCategorySeeder::class,
             ZatcaApiProfileSeeder::class,
+            ZatcaErrorCatalogSeeder::class,
         ]);
     }
 }

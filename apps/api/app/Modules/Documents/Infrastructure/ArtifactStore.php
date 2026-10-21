@@ -36,6 +36,20 @@ final class ArtifactStore
         return $key;
     }
 
+    /** Stores a file under the document's prefix without registering it as an artifact (e.g. raw ZATCA responses). */
+    public function putRaw(Document $document, string $name, string $contents): string
+    {
+        $key = "org/{$document->organization_id}/documents/{$document->id}/{$name}";
+        Storage::disk($this->disk)->put($key, $contents);
+
+        return $key;
+    }
+
+    public function has(Document $document, string $kind): bool
+    {
+        return DB::table('document_artifacts')->where('document_id', $document->id)->where('kind', $kind)->exists();
+    }
+
     public function get(Document $document, string $kind): ?string
     {
         $key = DB::table('document_artifacts')->where('document_id', $document->id)->where('kind', $kind)->value('storage_key');
