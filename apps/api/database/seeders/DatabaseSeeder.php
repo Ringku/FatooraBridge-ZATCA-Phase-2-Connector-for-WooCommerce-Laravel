@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             AccessControlSeeder::class,
             ComplianceVersionSeeder::class,
             TaxCategorySeeder::class,
+            ZatcaApiProfileSeeder::class,
         ]);
     }
 }

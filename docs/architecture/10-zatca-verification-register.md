@@ -16,17 +16,17 @@
 | Z-DOC-02 | Current Security Features Implementation Standards version | v1.2 (2023-05-19), official PDF archived in `docs/zatca-sources/` (SHA-256 `9049935e…04d4`) | VERIFIED (content); re-check for newer versions |
 | Z-DOC-03 | Current Data Dictionary version | unknown | OPEN |
 | Z-DOC-04 | Current SDK version, licence, redistribution terms | Public download `zatca-envoice-sdk-203.zip` (SHA-256 `1a7df6d9…c5ae3`): CLI/SDK 3.0.8, LGPL v3; download page terms: passing the SDK is not ZATCA approval. Bundled ZATCA rules file is dated **2021-08-19**, older than XML Std v1.2 (2023) — a newer SDK may exist behind the Fatoora developer portal login | PARTIAL (newer SDK OPEN) |
-| Z-API-00 | Base URLs per environment (developer-portal / simulation / core) | stored in `zatca_api_profiles` only | OPEN |
-| Z-API-01 | Compliance CSID endpoint, request body (CSR base64), OTP header | from developer portal API docs | OPEN |
-| Z-API-02 | Compliance invoice check endpoint & payload | invoiceHash, uuid, invoice (base64) | OPEN |
-| Z-API-03 | Production CSID onboarding endpoint & payload | uses compliance request id | OPEN |
-| Z-API-04 | Production CSID renewal endpoint/method | unknown | OPEN |
-| Z-API-05 | Reporting endpoint, headers, response schema | unknown | OPEN |
-| Z-API-06 | Clearance endpoint, headers, response schema, cleared-XML return | unknown | OPEN |
-| Z-API-07 | Clearance on/off switch behaviour | unknown | OPEN |
-| Z-API-08 | Accepted-with-warnings semantics & HTTP codes | unknown | OPEN |
-| Z-API-09 | Duplicate UUID / resubmission behaviour | unknown | OPEN |
-| Z-API-10 | API version header, language header, auth scheme | Basic(token:secret) per third-party sources | OPEN |
+| Z-API-00 | Base URLs per environment (developer-portal / simulation / core) | Developer portal `https://gw-fatoora.zatca.gov.sa/e-invoicing/developer-portal` (official OpenAPI, Sandbox Release 2.1.0); `/e-invoicing/core` exists (portal config) but its API paths are not documented in these files; simulation not documented. Simulation and core profiles seeded inactive with no URL | PARTIAL (sandbox VERIFIED) |
+| Z-API-01 | Compliance CSID endpoint, request body, OTP header | `POST /compliance`, headers `OTP`, `Accept-Version: V2`, body `{"csr": base64(PEM)}`; sandbox OTPs 123345 valid / 111111 invalid / 222222 expired | VERIFIED (sandbox API) |
+| Z-API-02 | Compliance invoice check endpoint & payload | `POST /compliance/invoices`, Basic (compliance CSID), body `{invoiceHash, uuid, invoice: base64}` | VERIFIED (sandbox API) |
+| Z-API-03 | Production CSID onboarding endpoint & payload | `POST /production/csids`, Basic (compliance CSID), body `{compliance_request_id}`; 400 `Missing-ComplianceSteps` until checks pass | VERIFIED (sandbox API) |
+| Z-API-04 | Production CSID renewal endpoint/method | `PATCH /production/csids`, Basic (production CSID), headers `OTP`, body `{csr}`; 428 `NOT_COMPLIANT` when compliance steps are required | VERIFIED (sandbox API) |
+| Z-API-05 | Reporting endpoint, headers, response schema | `POST /invoices/reporting/single`, Basic (production CSID), `Clearance-Status` required; 200 REPORTED, 202 with warnings, 400 NOT_REPORTED, 409 already reported | VERIFIED (sandbox API) |
+| Z-API-06 | Clearance endpoint, headers, response schema, cleared-XML return | `POST /invoices/clearance/single`; 200/202 `clearedInvoice` (base64 XML with ZATCA stamp + QR), 208 hash previously submitted, 400 NOT_CLEARED | VERIFIED (sandbox API) |
+| Z-API-07 | Clearance on/off switch behaviour | Clearance API returns 303 when clearance is deactivated; standard documents then go to the reporting API (`Clearance-Status: 0`) | VERIFIED (sandbox API) |
+| Z-API-08 | Accepted-with-warnings semantics & HTTP codes | 202 with `warningMessages`, document accepted (guideline §4.3: "accepted document with warnings") | VERIFIED |
+| Z-API-09 | Duplicate UUID / resubmission behaviour | Reporting: 409 "already Reported"; clearance: 208 with the cleared invoice. Both treated as success (`AlreadySubmitted`) | VERIFIED (sandbox API) |
+| Z-API-10 | API version header, language header, auth scheme | `Accept-Version: V2` (406 otherwise), `Accept-Language: en|ar`, HTTP Basic with `binarySecurityToken` (base64 of the base64 certificate) and `secret` | VERIFIED (sandbox API) |
 | Z-API-11 | Rate limits / maintenance windows | unknown | OPEN |
 | Z-CSR-01 | CSR key algorithm & curve | ECDSA, 256-bit, SHA-256 (SFIS §2.2.1 req. 16). Curve: the SFIS illustrative profile says "P-256", but the ZATCA test-CA certificate bundled with SDK 3.0.8 is **secp256k1** (OID 1.3.132.0.10); we generate secp256k1 | PARTIAL (curve per SDK; confirm at onboarding) |
 | Z-CSR-02 | CSR subject fields & certificate template extension | unknown exact list | OPEN |
@@ -35,7 +35,7 @@
 | Z-ONB-02 | How to perform a non-polluting production connection test | unknown | OPEN |
 | Z-SEC-01 | Signature algorithm, digest, canonicalization | XAdES B-B enveloped, ECDSA-SHA256, C14N11, SHA-256 (SFIS §2.2.1, §2.3.3). ZATCA-specific encodings confirmed byte-for-byte against SDK 3.0.8 output: SignatureValue = ECDSA over the raw invoice digest; certificate digest = base64(hex(sha256(certificate base64 text))); SignedProperties digest = base64(hex(sha256(exclusive C14N with self-closing ds:DigestMethod))); Reference Type `xmldsig#SignatureProperties` (SFIS text names the ETSI URI). Our verifier accepts the SDK's own signature (`SdkSignatureInteropTest`) | VERIFIED (SFIS + SDK) |
 | Z-SEC-02 | Elements excluded before hashing | Remove `ext:UBLExtensions`, the `cac:AdditionalDocumentReference` with ID `QR` and `cac:Signature`; canonicalize; SHA-256; base64 (XML Std BR-KSA-26, SFIS §2.3.3/§3). Our hash equals SDK `-generateHash` for unsigned and signed documents, Arabic included | VERIFIED |
-| Z-SEC-03 | ICV & PIH chain rules (scope, first-document PIH value) | ICV mandatory, digits only (BR-KSA-33/34); first PIH = base64 of the SHA-256 hex of "0" (BR-KSA-26, unit-tested). Chain scope per EGS unit still to confirm in SFIS | PARTIAL |
+| Z-SEC-03 | ICV & PIH chain rules (scope, first-document PIH value) | One sequence per EGS unit covering standard and simplified documents; the PIH chain continues through rejected documents; documents may be submitted out of generation order (Detailed Technical Guideline §4.3). ICV digits only (BR-KSA-33/34); first PIH = base64 SHA-256 hex of "0" (BR-KSA-26) | VERIFIED |
 | Z-SEC-04 | Expected handling of chain breaks / recovery | unknown | OPEN |
 | Z-QR-01 | QR TLV tag list & encodings | SFIS §4.1 table: 1 seller name, 2 VAT number, 3 timestamp, 4 total with VAT, 5 VAT total, 6 hash, 7 ECDSA signature, 8 public key, 9 certificate signature (simplified only). Implemented as profile `zatca-qr-1.2`: 1-6 match SDK 3.0.8 byte-for-byte (tag 6 = base64 text, although SFIS text says 32 bytes); 7 = base64 signature text, 8 = DER SPKI, 9 = DER certificate signature. SDK 3.0.8 instead writes 7 = public key, 8/9 = signature r/s — contradicts the table | PARTIAL (tags 7-9 to confirm in the ZATCA sandbox) |
 | Z-QR-02 | Max QR size / encoding constraints | TLV with one-byte tag and length (§4.1); base64 up to 700 characters (§4.1). SDK 3.0.8 enforces 500 (Z-SDK-08) | VERIFIED (spec) |
@@ -55,7 +55,7 @@
 | Z-SDK-06 | SDK reads files in the JVM default charset | On Windows (Cp1252) the SDK misreads Arabic and reports a different invoice hash. `CliSdkValidator` passes `-Dfile.encoding=UTF-8`; with it the SDK hash equals ours | RESOLVED (our adapter) |
 | Z-SDK-08 | SDK 3.0.8 QR length rule BR-CL-KSA-14 | Limits the QR to 500 characters; the standard allows 700. A simplified QR with tag 9 is ~530 characters. We warn (`SDK_QR_LENGTH`) | OPEN |
 | Z-SDK-07 | SDK signature check on Java 17 | `[SIGNATURE] wrong signature Value` even for the SDK's own signed output, which verifies with OpenSSL; Java 16+ removed secp256k1 from SunEC. The SDK's signature check needs Java 11 | OPEN (install Java 11 for the SDK) |
-| Z-BIZ-01 | Reporting deadline | 24h per third-party sources | OPEN |
+| Z-BIZ-01 | Reporting deadline | Simplified documents within 24 hours (Detailed Technical Guideline §4.3.1; sandbox warning BR-KSA-98) | VERIFIED |
 | Z-BIZ-02 | Integration wave applicability (thresholds) | do not encode; merchant self-declares | OPEN |
 | Z-BIZ-03 | Credit note kind must follow original invoice kind | unknown | OPEN |
 | Z-LEG-01 | Record retention period | legal review | OPEN |
