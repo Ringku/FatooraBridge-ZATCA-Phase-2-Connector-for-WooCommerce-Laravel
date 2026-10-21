@@ -2,6 +2,14 @@
 
 Ordering follows prompt §58 but is re-cut around the MVP priority (§64) so a **sandbox-verified P0 slice** exists as early as possible. Durations are rough for a team of 2–3 senior engineers; they are planning aids, not commitments.
 
+## Status
+
+| Phase | State | Notes |
+|-------|-------|-------|
+| 1 Architecture | Done | Decisions D1–D9 approved 2026-10-21 |
+| 2 Database | Done | Schema, RLS, immutability triggers, append-only grants |
+| 3 Auth / Multi-tenancy | Done | Sanctum SPA auth, TOTP MFA, roles/permissions (spatie teams), TenantContext, API keys, idempotency, rate limiting, audit, request IDs. Deferred: password reset & email verification, WebAuthn (P2), agency access to client orgs (Phase 14), plan-based rate limits (Phase 15) |
+
 ## Milestones
 
 | Milestone | Contents | Exit criteria |

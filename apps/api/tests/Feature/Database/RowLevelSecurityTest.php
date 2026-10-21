@@ -82,8 +82,12 @@ class RowLevelSecurityTest extends TestCase
             ->pluck('c.table_name')
             ->all();
 
-        // Resolved before a tenant context exists; isolation is enforced in the application layer.
-        $allowed = ['organization_user', 'invitations', 'branding_profiles'];
+        // Resolved before a tenant context exists, or (spatie team tables) read across a user's
+        // organizations; isolation for these is enforced in the application layer.
+        $allowed = [
+            'organization_user', 'invitations', 'branding_profiles',
+            'roles', 'model_has_roles', 'model_has_permissions',
+        ];
 
         $this->assertEqualsCanonicalizing($allowed, $unprotected);
     }

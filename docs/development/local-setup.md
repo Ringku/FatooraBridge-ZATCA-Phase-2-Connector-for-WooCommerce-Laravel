@@ -61,5 +61,15 @@ Migrations must run on the owner connection:
 /c/Users/User/devtools/php84/php.exe artisan test
 ```
 
-Tests use the `fatoorabridge_test` database on the owner connection and switch to the runtime
-role inside the test transaction (`Tests\Concerns\InteractsWithTenantDatabase::actAsRuntimeRole`).
+Tests use the `fatoorabridge_test` database on the owner connection. With
+`DB_ASSUME_RUNTIME_ROLE=true` (set in `phpunit.xml`, never in production) the app switches to the
+runtime role whenever a tenant is set, so HTTP tests run under row-level security. Database-level
+tests switch explicitly with `Tests\Concerns\InteractsWithTenantDatabase::actAsRuntimeRole`.
+
+## Seed roles and permissions
+
+```bash
+/c/Users/User/devtools/php84/php.exe artisan db:seed --database=pgsql_owner
+```
+
+Roles and permissions are defined in `config/access.php`; re-run `AccessControlSeeder` after changing it.

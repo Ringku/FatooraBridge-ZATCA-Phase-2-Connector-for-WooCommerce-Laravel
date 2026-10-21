@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Modules\Integrations\Domain\ApiKeyPrincipal;
+use App\Modules\Tenancy\Contracts\TenantContext;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Scoped: reset for every request and queued job, so tenants never leak.
+        $this->app->scoped(TenantContext::class);
     }
 
     /**
@@ -19,6 +26,32 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Password::defaults(function () {
+            $rule = Password::min(12)->max(128);
+
+            // Breached-password check (k-anonymity range query) outside local/testing.
+            return $this->app->environment('production', 'staging') ? $rule->uncompromised() : $rule;
+        });
+
+        $this->configureRateLimiting();
+    }
+
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute((int) config('fatoora.auth.attempts_per_minute_per_ip'))
+            ->by('auth|'.$request->ip()));
+
+        // Both the key and its organization must stay under their limits.
+        RateLimiter::for('public-api', function (Request $request) {
+            $principal = $request->attributes->get(ApiKeyPrincipal::REQUEST_ATTRIBUTE);
+            if (! $principal instanceof ApiKeyPrincipal) {
+                return Limit::perMinute(10)->by('anonymous|'.$request->ip());
+            }
+
+            return [
+                Limit::perMinute((int) config('fatoora.api.rate_limits.per_key_per_minute'))->by('key|'.$principal->id),
+                Limit::perMinute((int) config('fatoora.api.rate_limits.per_organization_per_minute'))->by('org|'.$principal->organizationId),
+            ];
+        });
     }
 }

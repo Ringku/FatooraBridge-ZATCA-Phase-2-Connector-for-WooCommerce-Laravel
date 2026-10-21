@@ -42,6 +42,16 @@ Defence in depth:
 
 > Octane caveat: request-scoped singletons must be reset between requests; this is a key reason Octane is deferred until proven necessary.
 
+### Implementation notes (Phase 3)
+
+- `App\Modules\Tenancy\Contracts\TenantContext` (scoped singleton) is the single switch: it sets the Eloquent scope, `app.org_id` for RLS, and the spatie permission team. `ApplyDatabaseSessionContext` clears it at the start and end of every request.
+- Dashboard: `ResolveSessionTenant` reads `X-Organization-Id`, requires an active membership in an active organization, and answers 404 otherwise. Public API: `AuthenticateApiKey` resolves the key through `fb_resolve_api_key()` and sets the tenant from the key.
+- Both run before throttling and route-model binding (middleware priority in `bootstrap/app.php`).
+- Database sessions are pinned to UTC (`config/database.php` → `timezone`); Laravel writes timestamps without an offset, so a server-local session zone would silently shift every `timestamptz`.
+- Tests connect as the owner and take on the runtime role while a tenant is set (`DB_ASSUME_RUNTIME_ROLE`), so HTTP tests run under the same RLS as production.
+- Breached-password checks run only in staging/production (the check calls an external service).
+- MFA is enforced by `RequireMfaForPrivilegedRoles` on tenant routes for roles in `config/access.php` → `mfa_required_roles`.
+
 ## 4. Certificate / CSID / private-key security
 
 ```mermaid

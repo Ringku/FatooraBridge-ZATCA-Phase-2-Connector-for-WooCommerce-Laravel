@@ -12,10 +12,13 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * Users and organizations are not seeded until authentication exists (Phase 3).
+     * No users or organizations are seeded: accounts are created through registration.
      */
     public function run(): void
     {
-        $this->call(ComplianceVersionSeeder::class);
+        $this->call([
+            AccessControlSeeder::class,
+            ComplianceVersionSeeder::class,
+        ]);
     }
 }

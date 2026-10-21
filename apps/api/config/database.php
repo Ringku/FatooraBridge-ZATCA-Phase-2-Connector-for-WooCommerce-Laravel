@@ -96,6 +96,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Laravel writes timestamps without an offset; pin the session to the app timezone.
+            'timezone' => env('DB_TIMEZONE', 'UTC'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
@@ -113,6 +115,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Laravel writes timestamps without an offset; pin the session to the app timezone.
+            'timezone' => env('DB_TIMEZONE', 'UTC'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
@@ -151,6 +155,10 @@ return [
 
     // Restricted runtime role granted DML by the security migration (see docs/architecture/07).
     'app_role' => env('DB_APP_ROLE', 'fatoorabridge_app'),
+
+    // Tests connect as the owner (to migrate) and switch to the runtime role per request,
+    // so HTTP tests run under the same RLS as production. Never enable in production.
+    'assume_runtime_role' => (bool) env('DB_ASSUME_RUNTIME_ROLE', false),
 
     /*
     |--------------------------------------------------------------------------

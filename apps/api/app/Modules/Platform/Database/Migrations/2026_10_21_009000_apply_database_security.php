@@ -37,7 +37,7 @@ return new class extends Migration
     public function up(): void
     {
         DB::unprepared(<<<'SQL'
-            CREATE FUNCTION fb_current_org() RETURNS uuid
+            CREATE OR REPLACE FUNCTION fb_current_org() RETURNS uuid
                 LANGUAGE sql STABLE
                 AS $$ SELECT NULLIF(current_setting('app.org_id', true), '')::uuid $$;
         SQL);
@@ -102,7 +102,7 @@ return new class extends Migration
         // A document is locked once it holds an ICV: it is part of the hash chain and
         // corrections must go through credit/debit notes. Status columns stay writable.
         DB::unprepared(<<<'SQL'
-            CREATE FUNCTION fb_document_guard() RETURNS trigger
+            CREATE OR REPLACE FUNCTION fb_document_guard() RETURNS trigger
                 LANGUAGE plpgsql
                 AS $$
             BEGIN
@@ -143,7 +143,7 @@ return new class extends Migration
                 FOR EACH ROW EXECUTE FUNCTION fb_document_guard();
 
             -- SECURITY DEFINER so the parent lookup is not affected by the caller's RLS context.
-            CREATE FUNCTION fb_document_child_guard() RETURNS trigger
+            CREATE OR REPLACE FUNCTION fb_document_child_guard() RETURNS trigger
                 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
                 AS $$
             DECLARE
@@ -169,7 +169,7 @@ return new class extends Migration
             END $$;
 
             -- The chain counter only moves forward.
-            CREATE FUNCTION fb_egs_chain_guard() RETURNS trigger
+            CREATE OR REPLACE FUNCTION fb_egs_chain_guard() RETURNS trigger
                 LANGUAGE plpgsql
                 AS $$
             BEGIN
@@ -201,7 +201,7 @@ return new class extends Migration
     private function createApiKeyResolver(): void
     {
         DB::unprepared(<<<'SQL'
-            CREATE FUNCTION fb_resolve_api_key(p_key_hash text)
+            CREATE OR REPLACE FUNCTION fb_resolve_api_key(p_key_hash text)
                 RETURNS TABLE (
                     id uuid, organization_id uuid, connected_store_id uuid, scopes jsonb,
                     environment varchar, ip_allowlist jsonb, expires_at timestamptz, revoked_at timestamptz
