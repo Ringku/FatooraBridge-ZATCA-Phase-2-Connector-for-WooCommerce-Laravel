@@ -1,0 +1,124 @@
+{
+    "run_at": "2026-10-21T16:55:35+00:00",
+    "profile": "zatca-developer-portal",
+    "base_url": "https://gw-fatoora.zatca.gov.sa/e-invoicing/developer-portal",
+    "steps": [
+        {
+            "step": "compliance_csid",
+            "http_status": 200,
+            "outcome": "accepted",
+            "status": "ISSUED",
+            "duration_ms": 1420,
+            "messages": [],
+            "transport_error": null
+        },
+        {
+            "step": "compliance_invoice:simplified-invoice",
+            "icv": 1,
+            "qr_length": 524,
+            "http_status": 200,
+            "outcome": "accepted",
+            "status": "REPORTED",
+            "duration_ms": 3142,
+            "messages": [
+                {
+                    "type": "INFO",
+                    "code": "XSD_ZATCA_VALID",
+                    "category": "XSD validation",
+                    "message": "Complied with UBL 2.1 standards in line with ZATCA specifications"
+                }
+            ],
+            "transport_error": null
+        },
+        {
+            "step": "compliance_invoice:standard-invoice",
+            "icv": 2,
+            "qr_length": 432,
+            "http_status": 200,
+            "outcome": "accepted",
+            "status": "CLEARED",
+            "duration_ms": 1056,
+            "messages": [
+                {
+                    "type": "INFO",
+                    "code": "XSD_ZATCA_VALID",
+                    "category": "XSD validation",
+                    "message": "Complied with UBL 2.1 standards in line with ZATCA specifications"
+                }
+            ],
+            "transport_error": null
+        },
+        {
+            "step": "compliance_invoice:simplified-credit-note",
+            "icv": 3,
+            "qr_length": 524,
+            "http_status": 200,
+            "outcome": "accepted",
+            "status": "REPORTED",
+            "duration_ms": 858,
+            "messages": [
+                {
+                    "type": "INFO",
+                    "code": "XSD_ZATCA_VALID",
+                    "category": "XSD validation",
+                    "message": "Complied with UBL 2.1 standards in line with ZATCA specifications"
+                }
+            ],
+            "transport_error": null
+        },
+        {
+            "step": "compliance_invoice:standard-debit-note",
+            "icv": 4,
+            "qr_length": 428,
+            "http_status": 200,
+            "outcome": "accepted",
+            "status": "CLEARED",
+            "duration_ms": 833,
+            "messages": [
+                {
+                    "type": "INFO",
+                    "code": "XSD_ZATCA_VALID",
+                    "category": "XSD validation",
+                    "message": "Complied with UBL 2.1 standards in line with ZATCA specifications"
+                }
+            ],
+            "transport_error": null
+        },
+        {
+            "step": "compliance_invoice:standard-mixed-vat",
+            "icv": 5,
+            "qr_length": 428,
+            "http_status": 200,
+            "outcome": "accepted",
+            "status": "CLEARED",
+            "duration_ms": 849,
+            "messages": [
+                {
+                    "type": "INFO",
+                    "code": "XSD_ZATCA_VALID",
+                    "category": "XSD validation",
+                    "message": "Complied with UBL 2.1 standards in line with ZATCA specifications"
+                }
+            ],
+            "transport_error": null
+        },
+        {
+            "step": "compliance_invoice:standard-usd",
+            "icv": 6,
+            "qr_length": 432,
+            "http_status": 200,
+            "outcome": "accepted",
+            "status": "CLEARED",
+            "duration_ms": 994,
+            "messages": [
+                {
+                    "type": "INFO",
+                    "code": "XSD_ZATCA_VALID",
+                    "category": "XSD validation",
+                    "message": "Complied with UBL 2.1 standards in line with ZATCA specifications"
+                }
+            ],
+            "transport_error": null
+        }
+    ]
+}

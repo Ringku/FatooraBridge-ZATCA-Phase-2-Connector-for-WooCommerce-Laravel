@@ -76,9 +76,12 @@ class QrCodeTest extends TestCase
         $ours = Tlv::decode(base64_decode(app(QrCodeService::class)->build(CanonicalFixtures::simplifiedBasic(), $signed)));
         $theirs = Tlv::decode(base64_decode($sdkQr[1]));
 
-        foreach (range(1, 6) as $tag) {
+        foreach ([1, 2, 4, 5, 6] as $tag) {
             $this->assertSame($theirs[$tag], $ours[$tag], "tag {$tag}");
         }
+        // Tag 3: SDK 3.0.8 appends "Z"; the ZATCA sandbox flags that, so we do not (Z-QR-03).
+        $this->assertSame('2026-10-21T13:24:00Z', $theirs[3]);
+        $this->assertSame('2026-10-21T13:24:00', $ours[3]);
         // Tags 7-9: SDK 3.0.8 does not follow the standard's table (register Z-QR-01).
         $this->assertSame($signatureValue[1], $ours[7]);
     }
@@ -94,10 +97,7 @@ class QrCodeTest extends TestCase
             $this->assertSame(LayerStatus::Passed, app(QrCodeService::class)->validate($xml)->status);
             $this->assertSame(LayerStatus::Passed, $this->signer->verify($xml)->status, 'the QR does not break the signature');
             $this->assertLessThanOrEqual(QrCodeService::MAX_LENGTH, strlen($qr));
-
-            // With tag 9 a simplified QR exceeds the SDK 3.0.8 limit of 500: reported as a warning.
-            $warnings = array_map(fn ($i) => $i->code, app(QrCodeService::class)->validate($xml)->issues);
-            $this->assertSame(strlen($qr) > 500 ? ['SDK_QR_LENGTH'] : [], $warnings);
+            $this->assertSame([], app(QrCodeService::class)->validate($xml)->issues);
         }
     }
 

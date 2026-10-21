@@ -33,9 +33,9 @@ use InvalidArgumentException;
  *
  * Tag layout follows the standard's table: 1 seller name, 2 seller VAT number, 3 timestamp,
  * 4 total with VAT, 5 VAT total, 6 invoice hash, 7 ECDSA signature, 8 public key,
- * 9 certificate signature (simplified documents only). Encodings of 6-9 and the timestamp
- * format are open in the verification register (Z-QR-01, Z-QR-03): tags 6 and 7 carry the
- * base64 text (as the SDK does for tag 6), 8 and 9 the DER bytes.
+ * 9 certificate signature (simplified documents only). Tags 6 and 7 carry the base64 text,
+ * 8 and 9 the DER bytes. Accepted without warnings by the ZATCA sandbox compliance checks on
+ * 2026-10-21 (register Z-QR-01, Z-QR-03; docs/zatca-sources/sandbox-runs).
  */
 final class QrCodeService
 {
@@ -43,9 +43,6 @@ final class QrCodeService
 
     /** §4.1: "encoded in Base64 format with up to 700 characters". */
     public const MAX_LENGTH = 700;
-
-    /** Limit enforced by the SDK 3.0.8 schematron (BR-CL-KSA-14), older than the standard. */
-    public const SDK_3_0_8_MAX_LENGTH = 500;
 
     public function __construct(
         private readonly HashService $hashes,
@@ -148,10 +145,6 @@ final class QrCodeService
             }
         }
 
-        if (strlen($qr) > self::SDK_3_0_8_MAX_LENGTH) {
-            $issues[] = new ValidationIssue('SDK_QR_LENGTH', 'The QR code is longer than the 500 characters the official ZATCA SDK 3.0.8 allows (BR-CL-KSA-14); the standard allows 700.', ValidationLayer::Qr, ValidationIssue::WARNING, 'qr', 'A shorter seller name shortens the QR code.', 'internal', 'Register Z-SDK-08');
-        }
-
         return LayerResult::fromIssues(ValidationLayer::Qr, $issues, self::PROFILE);
     }
 
@@ -160,10 +153,14 @@ final class QrCodeService
         return (new Writer(new ImageRenderer(new RendererStyle($size), new SvgImageBackEnd)))->writeString($qr);
     }
 
-    /** Tag 3, written like the SDK 3.0.8: issue date and time with a "Z" suffix (Z-QR-03). */
+    /**
+     * Tag 3: the invoice issue date and time exactly as in the XML (KSA-25). The ZATCA sandbox
+     * warns `invoiceTimeStamp_QRCODE_INVALID` when a "Z" is appended to a local issue time, as
+     * SDK 3.0.8 does (register Z-QR-03, verified 2026-10-21).
+     */
     private function timestamp(string $issueDate, string $issueTime): string
     {
-        return $issueDate.'T'.rtrim($issueTime, 'Z').'Z';
+        return $issueDate.'T'.$issueTime;
     }
 
     /** DER SubjectPublicKeyInfo of the signing certificate (tag 8). */

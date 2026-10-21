@@ -85,3 +85,23 @@ Without these, the schema and SDK layers report `unavailable` and `OfficialTooli
 ```
 
 Roles and permissions are defined in `config/access.php`; re-run `AccessControlSeeder` after changing it.
+
+## ZATCA sandbox check (developer portal)
+
+PHP on Windows ships without a CA bundle, so HTTPS calls fail with cURL error 60. Point `php.ini`
+at a trusted bundle (never disable TLS verification), e.g. Git for Windows' copy:
+
+```
+curl.cainfo = "C:/Program Files/Git/mingw64/etc/ssl/certs/ca-bundle.crt"
+openssl.cafile = "C:/Program Files/Git/mingw64/etc/ssl/certs/ca-bundle.crt"
+```
+
+Generate a sandbox CSR and key with the SDK (`-csr -nonprod -pem`, organisation name = 10-digit TIN),
+keep both outside the repository, then run the generated documents through the ZATCA compliance checks:
+
+```bash
+/c/Users/User/devtools/php84/php.exe artisan fatoora:sandbox-check --csr=/path/csr.pem --key=/path/key.pem
+```
+
+It uses only the `zatca-developer-portal` profile and the sandbox OTP, and writes a JSON report
+(no secrets) to `storage/app/private/sandbox-runs`.

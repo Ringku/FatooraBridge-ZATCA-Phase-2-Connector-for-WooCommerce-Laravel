@@ -82,6 +82,8 @@ class SandboxCheckCommand extends Command
             'standard-invoice' => CanonicalFixtures::standardB2bFull(),
             'simplified-credit-note' => CanonicalFixtures::creditNote(),
             'standard-debit-note' => CanonicalFixtures::debitNote(),
+            'standard-mixed-vat' => CanonicalFixtures::mixedVatCategories(),
+            'standard-usd' => CanonicalFixtures::foreignCurrency(),
         ];
         foreach ($samples as $name => $document) {
             $this->info("2. Compliance check: {$name} (ICV {$chain->invoiceCounter})");

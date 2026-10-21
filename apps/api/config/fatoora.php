@@ -74,8 +74,10 @@ return [
             DocumentRules::class,
             VatRules::class,
         ],
-        // Individual issue codes switched off (e.g. while ZATCA clarifies a rule).
-        'disabled_rules' => array_filter(explode(',', (string) env('FATOORA_DISABLED_RULES', ''))),
+        // Individual issue codes switched off. The SDK_* compatibility warnings describe
+        // behaviour of ZATCA SDK 3.0.8 that the ZATCA sandbox does not share (verified
+        // 2026-10-21, docs/zatca-sources/sandbox-runs); set FATOORA_DISABLED_RULES= to see them.
+        'disabled_rules' => array_filter(explode(',', (string) env('FATOORA_DISABLED_RULES', 'SDK_MULTIPLE_ALLOWANCE_CHARGES,SDK_STANDARD_WITH_EXEMPTIONS,SDK_LINE_VAT_NOT_EXACT'))),
 
         // UBL 2.1 Invoice XSD (layer 3). The ZATCA SDK ships one under Data/Schemas/xsds.
         'ubl_xsd' => env('FATOORA_UBL_XSD'),
