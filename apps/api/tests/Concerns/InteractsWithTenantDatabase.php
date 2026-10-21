@@ -83,6 +83,7 @@ trait InteractsWithTenantDatabase
             'seller_snapshot' => json_encode(['name' => 'Seller']),
             'status' => 'QUEUED',
             'source' => 'api',
+            'environment' => 'test',
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));

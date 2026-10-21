@@ -41,10 +41,10 @@
 | Z-QR-02 | Max QR size / encoding constraints | unknown | OPEN |
 | Z-XML-01 | Root element for credit/debit notes & type codes | `Invoice` root with type codes 388/381/383 (to verify) | OPEN |
 | Z-XML-02 | Invoice transaction subtype code structure | 7-char flag string (to verify) | OPEN |
-| Z-XML-03 | VAT category codes & exemption reason codes | S/Z/E/O + reason code list | OPEN |
-| Z-XML-04 | Rounding rules & tolerances | unknown | OPEN |
+| Z-XML-03 | VAT category codes & exemption reason codes | S/Z/E/O seeded from UNCL5305/EN 16931 (`TaxCategorySeeder`); ZATCA exemption code list not seeded | OPEN |
+| Z-XML-04 | Rounding rules & tolerances | `config/fatoora.php` → `calculation`: scale 2, half-up, VAT per line (per-category also implemented) | OPEN |
 | Z-XML-05 | Credit/debit note reason & billing reference requirements | unknown | OPEN |
-| Z-XML-06 | Buyer data requirements for standard vs simplified | unknown | OPEN |
+| Z-XML-06 | Buyer data requirements for standard vs simplified; VAT number format | Standard requires a buyer (internal rule); VAT number pattern `^3\d{13}3$` in `config/fatoora.php` | OPEN |
 | Z-BIZ-01 | Reporting deadline | 24h per third-party sources | OPEN |
 | Z-BIZ-02 | Integration wave applicability (thresholds) | do not encode; merchant self-declares | OPEN |
 | Z-BIZ-03 | Credit note kind must follow original invoice kind | unknown | OPEN |

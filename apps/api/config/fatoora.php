@@ -19,4 +19,20 @@ return [
         'ttl_hours' => (int) env('FATOORA_IDEMPOTENCY_TTL_HOURS', 24),
     ],
 
+    /*
+    | Interim calculation policy until compliance versions carry it (Phase 5).
+    | REQUIRES OFFICIAL ZATCA VERIFICATION (register item Z-XML-04): rounding mode,
+    | amount scale and whether VAT is computed per line or per category.
+    */
+    'calculation' => [
+        'scale' => 2,
+        'rounding' => 'half_up',
+        'vat_strategy' => 'per_line', // per_line | per_category
+    ],
+
+    'validation' => [
+        // 15 digits starting and ending with 3. REQUIRES OFFICIAL ZATCA VERIFICATION (Z-XML-06).
+        'vat_number_pattern' => '/^3\d{13}3$/',
+    ],
+
 ];

@@ -8,6 +8,7 @@ Ordering follows prompt §58 but is re-cut around the MVP priority (§64) so a *
 |-------|-------|-------|
 | 1 Architecture | Done | Decisions D1–D9 approved 2026-10-21 |
 | 2 Database | Done | Schema, RLS, immutability triggers, append-only grants |
+| 4 Core invoice engine | Done | CanonicalDocument contract, value objects, configurable TotalsCalculator (rounding/VAT strategy pending Z-XML-04), document state machine with timeline, `POST/GET /api/v1/invoices`, `/app/documents`. Credit/debit note endpoints follow in P1 (M4); documents stay QUEUED until the Phase 5–7 pipeline exists |
 | 3 Auth / Multi-tenancy | Done | Sanctum SPA auth, TOTP MFA, roles/permissions (spatie teams), TenantContext, API keys, idempotency, rate limiting, audit, request IDs. Deferred: password reset & email verification, WebAuthn (P2), agency access to client orgs (Phase 14), plan-based rate limits (Phase 15) |
 
 ## Milestones

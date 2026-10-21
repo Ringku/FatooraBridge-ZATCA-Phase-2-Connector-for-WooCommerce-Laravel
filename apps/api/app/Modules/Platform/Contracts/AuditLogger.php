@@ -2,7 +2,6 @@
 
 namespace App\Modules\Platform\Contracts;
 
-use App\Modules\Integrations\Domain\ApiKeyPrincipal;
 use App\Modules\Platform\Domain\Enums\AuditResult;
 use App\Modules\Tenancy\Contracts\TenantContext;
 use Illuminate\Http\Request;
@@ -22,6 +21,7 @@ final class AuditLogger
     public function __construct(
         private readonly TenantContext $tenant,
         private readonly Request $request,
+        private readonly CurrentActor $actor,
     ) {}
 
     /**
@@ -38,7 +38,7 @@ final class AuditLogger
         ?string $organizationId = null,
         ?string $actorUserId = null,
     ): void {
-        [$actorType, $actorId] = $this->resolveActor($actorUserId);
+        [$actorType, $actorId] = $this->actor->resolve($actorUserId);
         $organizationId ??= $this->tenant->id();
 
         $row = [
@@ -64,19 +64,6 @@ final class AuditLogger
         $organizationId === null || $organizationId === $this->tenant->id()
             ? $insert()
             : $this->tenant->run($organizationId, $insert);
-    }
-
-    /** @return array{0: string, 1: ?string} */
-    private function resolveActor(?string $actorUserId): array
-    {
-        $apiKey = $this->request->attributes->get(ApiKeyPrincipal::REQUEST_ATTRIBUTE);
-        if ($apiKey instanceof ApiKeyPrincipal) {
-            return ['api_key', $apiKey->id];
-        }
-
-        $userId = $actorUserId ?? $this->request->user()?->getAuthIdentifier();
-
-        return $userId === null ? ['system', null] : ['user', (string) $userId];
     }
 
     /**

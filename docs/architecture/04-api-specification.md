@@ -58,9 +58,8 @@ Content-Type: application/json
   "lines": [
     {"name": "Item A", "quantity": "2", "unit_price": "50.00", "vat_category": "S", "vat_rate": "15.00"}
   ],
-  "allowances": [],
-  "charges": [],
-  "payment_means": "cash",
+  "allowance_charges": [{"type": "charge", "amount": "10.00", "vat_category": "S", "vat_rate": "15.00", "reason": "Delivery"}],
+  "payment": {"means_code": "10"},
   "external_ref": "woo:1001",
   "auto_submit": true,
   "metadata": {"store": "main"}
