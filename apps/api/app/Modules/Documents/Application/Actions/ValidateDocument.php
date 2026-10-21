@@ -7,6 +7,7 @@ use App\Modules\ComplianceEngine\Contracts\Validation\LayerStatus;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationIssue;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationPipeline;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationReport;
+use App\Modules\Documents\Application\Jobs\SignDocumentJob;
 use App\Modules\Documents\Domain\Enums\DocumentStatus;
 use App\Modules\Documents\Domain\Models\Document;
 use App\Modules\Documents\Domain\Services\CanonicalDocumentFactory;
@@ -61,6 +62,10 @@ final class ValidateDocument
                 ]);
             }
         });
+
+        if ($report->isValid() && $document->status === DocumentStatus::Queued && config('fatoora.signing.auto')) {
+            SignDocumentJob::dispatch($document->organization_id, $document->id)->afterCommit();
+        }
 
         return $report;
     }

@@ -36,6 +36,23 @@ return [
         'vat_strategy' => 'per_category', // per_category (spec) | per_line
     ],
 
+    // Envelope encryption for private keys and CSID secrets. The master key (32 random bytes,
+    // base64) must come from a secret store in production, never from the repository.
+    'vault' => [
+        'master_key' => env('FATOORA_VAULT_MASTER_KEY'),
+        'key_version' => (int) env('FATOORA_VAULT_KEY_VERSION', 1),
+    ],
+
+    'signing' => [
+        // Sign documents automatically once local validation passes.
+        'auto' => (bool) env('FATOORA_SIGN_AUTOMATICALLY', true),
+    ],
+
+    // Private disk for signed XML and PDFs (S3-compatible in production).
+    'artifacts' => [
+        'disk' => env('FATOORA_ARTIFACT_DISK', 'local'),
+    ],
+
     'xml' => [
         // Used only when a document has no compliance version yet; see ComplianceVersionSeeder.
         'default_mapper' => 'zatca-ubl-1.2',

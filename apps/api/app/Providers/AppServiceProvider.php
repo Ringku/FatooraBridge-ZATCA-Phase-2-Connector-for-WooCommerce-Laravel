@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Modules\Documents\Infrastructure\ArtifactStore;
 use App\Modules\Integrations\Domain\ApiKeyPrincipal;
+use App\Modules\Platform\Contracts\SecretVault;
+use App\Modules\Platform\Infrastructure\EnvelopeSecretVault;
 use App\Modules\Tenancy\Contracts\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -19,6 +22,14 @@ class AppServiceProvider extends ServiceProvider
     {
         // Scoped: reset for every request and queued job, so tenants never leak.
         $this->app->scoped(TenantContext::class);
+
+        $this->app->bind(ArtifactStore::class, fn () => new ArtifactStore((string) config('fatoora.artifacts.disk')));
+
+        $this->app->bind(SecretVault::class, fn ($app) => new EnvelopeSecretVault(
+            $app->make(TenantContext::class),
+            config('fatoora.vault.master_key'),
+            (int) config('fatoora.vault.key_version'),
+        ));
     }
 
     /**

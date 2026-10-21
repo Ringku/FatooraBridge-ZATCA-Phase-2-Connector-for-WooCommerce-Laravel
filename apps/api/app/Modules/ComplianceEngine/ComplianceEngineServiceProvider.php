@@ -2,9 +2,11 @@
 
 namespace App\Modules\ComplianceEngine;
 
+use App\Modules\ComplianceEngine\Contracts\Security\KeyOperator;
 use App\Modules\ComplianceEngine\Contracts\Validation\SdkValidator;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationPipeline;
 use App\Modules\ComplianceEngine\Contracts\Xml\XmlEngine;
+use App\Modules\ComplianceEngine\Security\VaultKeyOperator;
 use App\Modules\ComplianceEngine\Validation\SchemaValidator;
 use App\Modules\ComplianceEngine\Validation\Sdk\CliSdkValidator;
 use App\Modules\ComplianceEngine\Validation\Sdk\SdkOutputParser;
@@ -15,6 +17,8 @@ class ComplianceEngineServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(KeyOperator::class, VaultKeyOperator::class);
+
         $this->app->bind(SchemaValidator::class, fn () => new SchemaValidator(config('fatoora.validation.ubl_xsd')));
 
         $this->app->bind(SdkValidator::class, fn () => new CliSdkValidator(

@@ -26,9 +26,27 @@ final class CliSdkValidator implements SdkValidator
 
     public function validate(string $xml, bool $signed): LayerResult
     {
+        $run = $this->run('-validate', $xml);
+        if ($run === null) {
+            return LayerResult::unavailable(ValidationLayer::ZatcaSdk, 'ZATCA SDK not installed or not configured (FATOORA_SDK_HOME).');
+        }
+
+        return $this->parser->parse($run['output'], $run['version'], $signed, $this->deferredUntilSigned, $run['duration_ms']);
+    }
+
+    public function hash(string $xml): ?string
+    {
+        $run = $this->run('-generateHash', $xml);
+
+        return $run !== null && preg_match('/INVOICE HASH = (\S+)/', $run['output'], $match) === 1 ? $match[1] : null;
+    }
+
+    /** @return array{output: string, version: string, duration_ms: int}|null */
+    private function run(string $command, string $xml): ?array
+    {
         $version = $this->version();
         if ($version === null) {
-            return LayerResult::unavailable(ValidationLayer::ZatcaSdk, 'ZATCA SDK not installed or not configured (FATOORA_SDK_HOME).');
+            return null;
         }
 
         $workDir = storage_path('app/private/sdk-runs/'.Str::uuid());
@@ -42,21 +60,22 @@ final class CliSdkValidator implements SdkValidator
 
             $started = hrtime(true);
             $process = Process::timeout($this->timeoutSeconds)
+                ->path($workDir)
                 ->env(['SDK_CONFIG' => $configPath])
                 ->run([
-                    $this->javaBinary, '-Djdk.module.illegalAccess=deny', '-Djdk.sunec.disableNative=false',
+                    // UTF-8 explicitly: with the platform default (Cp1252 on Windows) the SDK
+                    // misreads non-ASCII text and reports a different hash (register Z-SDK-06).
+                    $this->javaBinary, '-Dfile.encoding=UTF-8', '-Djdk.module.illegalAccess=deny', '-Djdk.sunec.disableNative=false',
                     '-jar', "{$this->home}/Apps/cli-{$version}-jar-with-dependencies.jar",
                     '--globalVersion', $version, '-certpassword', $this->certPassword(),
-                    '-validate', '-invoice', $invoicePath,
+                    $command, '-invoice', $invoicePath,
                 ]);
 
-            return $this->parser->parse(
-                $process->output().$process->errorOutput(),
-                $version,
-                $signed,
-                $this->deferredUntilSigned,
-                intdiv(hrtime(true) - $started, 1_000_000),
-            );
+            return [
+                'output' => $process->output().$process->errorOutput(),
+                'version' => $version,
+                'duration_ms' => intdiv(hrtime(true) - $started, 1_000_000),
+            ];
         } finally {
             foreach (glob("{$workDir}/*") ?: [] as $file) {
                 @unlink($file);

@@ -10,4 +10,7 @@ namespace App\Modules\ComplianceEngine\Contracts\Validation;
 interface SdkValidator
 {
     public function validate(string $xml, bool $signed): LayerResult;
+
+    /** The SDK's invoice hash for cross-checking our HashService; null when unavailable. */
+    public function hash(string $xml): ?string;
 }

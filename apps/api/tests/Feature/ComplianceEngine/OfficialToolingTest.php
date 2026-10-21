@@ -2,15 +2,20 @@
 
 namespace Tests\Feature\ComplianceEngine;
 
+use App\Modules\ComplianceEngine\Contracts\Security\InvoiceSigner;
+use App\Modules\ComplianceEngine\Contracts\Security\SigningCredential;
 use App\Modules\ComplianceEngine\Contracts\Validation\LayerStatus;
 use App\Modules\ComplianceEngine\Contracts\Validation\SdkValidator;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationLayer;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationPipeline;
 use App\Modules\ComplianceEngine\Contracts\Xml\ChainContext;
 use App\Modules\ComplianceEngine\Contracts\Xml\XmlEngine;
+use App\Modules\ComplianceEngine\Security\CertificateService;
+use App\Modules\ComplianceEngine\Security\HashService;
 use App\Modules\ComplianceEngine\Validation\SchemaValidator;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\CanonicalFixtures;
+use Tests\Support\TestSigningKeys;
 use Tests\TestCase;
 
 /**
@@ -88,6 +93,24 @@ class OfficialToolingTest extends TestCase
         $this->assertSame(LayerStatus::Passed, $report->localStatus());
         $this->assertSame(LayerStatus::Failed, $report->sdkStatus());
         $this->assertSame(['BR-KSA-50'], array_map(fn ($i) => $i->code, $report->layer(ValidationLayer::ZatcaSdk)->issues));
+    }
+
+    #[Test]
+    public function our_invoice_hash_equals_the_sdk_hash_for_unsigned_and_signed_documents(): void
+    {
+        $this->requireSdk();
+        [$privatePem, $certificatePem] = TestSigningKeys::keyAndCertificate();
+        $keys = new TestSigningKeys;
+        $keys->add('k', $privatePem);
+        $signer = new InvoiceSigner(new HashService, new CertificateService, $keys);
+
+        foreach (['standardB2bFull', 'arabicAndSpecialCharacters'] as $fixture) {
+            $unsigned = app(XmlEngine::class)->generate(CanonicalFixtures::$fixture(), new ChainContext(3, 'cHJldmlvdXM='))->xml;
+            $signed = $signer->sign($unsigned, new SigningCredential('k', 'sandbox', $certificatePem), now());
+
+            $this->assertSame(app(SdkValidator::class)->hash($unsigned), app(HashService::class)->hash($unsigned), $fixture);
+            $this->assertSame(app(SdkValidator::class)->hash($signed->xml), $signed->invoiceHash, $fixture.' (signed)');
+        }
     }
 
     private function requireXsd(): void

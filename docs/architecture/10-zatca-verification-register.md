@@ -13,7 +13,7 @@
 | ID | Item | Current working assumption (to verify) | Status |
 |----|------|----------------------------------------|--------|
 | Z-DOC-01 | Current XML Implementation Standard version | v1.2 (2023-05-19); official PDF archived in `docs/zatca-sources/` (SHA-256 `5aa15ff9…2685e`). No newer version found on 2026-10-21 | VERIFIED (content); re-check for newer versions |
-| Z-DOC-02 | Current Security Features Implementation Standards version | v1.2 (2023-05-19) | UNVERIFIED-LATEST |
+| Z-DOC-02 | Current Security Features Implementation Standards version | v1.2 (2023-05-19), official PDF archived in `docs/zatca-sources/` (SHA-256 `9049935e…04d4`) | VERIFIED (content); re-check for newer versions |
 | Z-DOC-03 | Current Data Dictionary version | unknown | OPEN |
 | Z-DOC-04 | Current SDK version, licence, redistribution terms | Public download `zatca-envoice-sdk-203.zip` (SHA-256 `1a7df6d9…c5ae3`): CLI/SDK 3.0.8, LGPL v3; download page terms: passing the SDK is not ZATCA approval. Bundled ZATCA rules file is dated **2021-08-19**, older than XML Std v1.2 (2023) — a newer SDK may exist behind the Fatoora developer portal login | PARTIAL (newer SDK OPEN) |
 | Z-API-00 | Base URLs per environment (developer-portal / simulation / core) | stored in `zatca_api_profiles` only | OPEN |
@@ -28,13 +28,13 @@
 | Z-API-09 | Duplicate UUID / resubmission behaviour | unknown | OPEN |
 | Z-API-10 | API version header, language header, auth scheme | Basic(token:secret) per third-party sources | OPEN |
 | Z-API-11 | Rate limits / maintenance windows | unknown | OPEN |
-| Z-CSR-01 | CSR key algorithm & curve | ECDSA secp256k1 (per SFIS v1.2 understanding) | OPEN |
+| Z-CSR-01 | CSR key algorithm & curve | ECDSA, 256-bit, SHA-256 (SFIS §2.2.1 req. 16). Curve: the SFIS illustrative profile says "P-256", but the ZATCA test-CA certificate bundled with SDK 3.0.8 is **secp256k1** (OID 1.3.132.0.10); we generate secp256k1 | PARTIAL (curve per SDK; confirm at onboarding) |
 | Z-CSR-02 | CSR subject fields & certificate template extension | unknown exact list | OPEN |
 | Z-CSR-03 | EGS serial number format & invoice-type capability flags | unknown exact format | OPEN |
 | Z-ONB-01 | Required compliance-check document set | depends on capability flags | OPEN |
 | Z-ONB-02 | How to perform a non-polluting production connection test | unknown | OPEN |
-| Z-SEC-01 | Signature algorithm, digest, canonicalization | ECDSA-SHA256, XAdES-style, C14N per SFIS | OPEN |
-| Z-SEC-02 | Elements excluded before hashing | Remove `ext:UBLExtensions`, the `cac:AdditionalDocumentReference` with ID `QR` and `cac:Signature`; canonicalize with C14N11; SHA-256; base64 (XML Std v1.2 BR-KSA-26). Cross-check with the Security Features standard pending | VERIFIED (XML Std); SFIS cross-check OPEN |
+| Z-SEC-01 | Signature algorithm, digest, canonicalization | XAdES B-B enveloped, ECDSA-SHA256, C14N11, SHA-256 (SFIS §2.2.1, §2.3.3). ZATCA-specific encodings confirmed byte-for-byte against SDK 3.0.8 output: SignatureValue = ECDSA over the raw invoice digest; certificate digest = base64(hex(sha256(certificate base64 text))); SignedProperties digest = base64(hex(sha256(exclusive C14N with self-closing ds:DigestMethod))); Reference Type `xmldsig#SignatureProperties` (SFIS text names the ETSI URI). Our verifier accepts the SDK's own signature (`SdkSignatureInteropTest`) | VERIFIED (SFIS + SDK) |
+| Z-SEC-02 | Elements excluded before hashing | Remove `ext:UBLExtensions`, the `cac:AdditionalDocumentReference` with ID `QR` and `cac:Signature`; canonicalize; SHA-256; base64 (XML Std BR-KSA-26, SFIS §2.3.3/§3). Our hash equals SDK `-generateHash` for unsigned and signed documents, Arabic included | VERIFIED |
 | Z-SEC-03 | ICV & PIH chain rules (scope, first-document PIH value) | ICV mandatory, digits only (BR-KSA-33/34); first PIH = base64 of the SHA-256 hex of "0" (BR-KSA-26, unit-tested). Chain scope per EGS unit still to confirm in SFIS | PARTIAL |
 | Z-SEC-04 | Expected handling of chain breaks / recovery | unknown | OPEN |
 | Z-QR-01 | QR TLV tag list & which tags apply to standard vs simplified | tags 1–9 (phase 2) per SFIS understanding | OPEN |
@@ -51,6 +51,8 @@
 | Z-SDK-03 | SDK 3.0.8 BR-S-10 | Rejects any exemption reason anywhere in a document that has an S breakdown, i.e. S cannot be combined with Z/E, contradicting the §9.6 example. We warn (`SDK_STANDARD_WITH_EXEMPTIONS`) | OPEN |
 | Z-SDK-04 | SDK 3.0.8 BR-KSA-10 buyer address | Also requires `cbc:CountrySubentity` and `cbc:CitySubdivisionName`, beyond the standard text. Implemented as errors (region added to addresses) | IMPLEMENTED; confirm with newer SDK |
 | Z-SDK-05 | SDK 3.0.8 BR-KSA-16 payment means codes | Accepts only 1, 10, 30, 42, 48 | IMPLEMENTED (`DocumentRules`) |
+| Z-SDK-06 | SDK reads files in the JVM default charset | On Windows (Cp1252) the SDK misreads Arabic and reports a different invoice hash. `CliSdkValidator` passes `-Dfile.encoding=UTF-8`; with it the SDK hash equals ours | RESOLVED (our adapter) |
+| Z-SDK-07 | SDK signature check on Java 17 | `[SIGNATURE] wrong signature Value` even for the SDK's own signed output, which verifies with OpenSSL; Java 16+ removed secp256k1 from SunEC. The SDK's signature check needs Java 11 | OPEN (install Java 11 for the SDK) |
 | Z-BIZ-01 | Reporting deadline | 24h per third-party sources | OPEN |
 | Z-BIZ-02 | Integration wave applicability (thresholds) | do not encode; merchant self-declares | OPEN |
 | Z-BIZ-03 | Credit note kind must follow original invoice kind | unknown | OPEN |
