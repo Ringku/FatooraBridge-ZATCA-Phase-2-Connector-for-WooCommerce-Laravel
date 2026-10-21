@@ -37,8 +37,9 @@
 | Z-SEC-02 | Elements excluded before hashing | Remove `ext:UBLExtensions`, the `cac:AdditionalDocumentReference` with ID `QR` and `cac:Signature`; canonicalize; SHA-256; base64 (XML Std BR-KSA-26, SFIS §2.3.3/§3). Our hash equals SDK `-generateHash` for unsigned and signed documents, Arabic included | VERIFIED |
 | Z-SEC-03 | ICV & PIH chain rules (scope, first-document PIH value) | ICV mandatory, digits only (BR-KSA-33/34); first PIH = base64 of the SHA-256 hex of "0" (BR-KSA-26, unit-tested). Chain scope per EGS unit still to confirm in SFIS | PARTIAL |
 | Z-SEC-04 | Expected handling of chain breaks / recovery | unknown | OPEN |
-| Z-QR-01 | QR TLV tag list & which tags apply to standard vs simplified | tags 1–9 (phase 2) per SFIS understanding | OPEN |
-| Z-QR-02 | Max QR size / encoding constraints | unknown | OPEN |
+| Z-QR-01 | QR TLV tag list & encodings | SFIS §4.1 table: 1 seller name, 2 VAT number, 3 timestamp, 4 total with VAT, 5 VAT total, 6 hash, 7 ECDSA signature, 8 public key, 9 certificate signature (simplified only). Implemented as profile `zatca-qr-1.2`: 1-6 match SDK 3.0.8 byte-for-byte (tag 6 = base64 text, although SFIS text says 32 bytes); 7 = base64 signature text, 8 = DER SPKI, 9 = DER certificate signature. SDK 3.0.8 instead writes 7 = public key, 8/9 = signature r/s — contradicts the table | PARTIAL (tags 7-9 to confirm in the ZATCA sandbox) |
+| Z-QR-02 | Max QR size / encoding constraints | TLV with one-byte tag and length (§4.1); base64 up to 700 characters (§4.1). SDK 3.0.8 enforces 500 (Z-SDK-08) | VERIFIED (spec) |
+| Z-QR-03 | Timestamp (tag 3) | ISO 8601 per §4.1; we write `{IssueDate}T{IssueTime}Z` exactly like SDK 3.0.8, although IssueTime is Saudi time (BR-KSA-70) | PARTIAL (timezone semantics) |
 | Z-XML-01 | Root element for credit/debit notes & type codes | `Invoice` message for all documents; 388 invoice, 381 credit note, 383 debit note, 386 prepayment (XML Std v1.2 §11.2.1) | VERIFIED |
 | Z-XML-02 | Invoice transaction subtype code structure | `NNPNESB`: 01/02 subtype, then third party, nominal, export, summary, self-billed (BR-KSA-06); simplified allows only third party, nominal, summary (BR-KSA-31) | VERIFIED |
 | Z-XML-03 | VAT category codes & exemption reason codes | S/Z/E/O and VATEX-SA-* codes with English texts seeded from XML Std v1.2 §11.2.4 (`TaxCategorySeeder`). Arabic texts could not be extracted from the PDF | PARTIAL (Arabic texts OPEN) |
@@ -52,6 +53,7 @@
 | Z-SDK-04 | SDK 3.0.8 BR-KSA-10 buyer address | Also requires `cbc:CountrySubentity` and `cbc:CitySubdivisionName`, beyond the standard text. Implemented as errors (region added to addresses) | IMPLEMENTED; confirm with newer SDK |
 | Z-SDK-05 | SDK 3.0.8 BR-KSA-16 payment means codes | Accepts only 1, 10, 30, 42, 48 | IMPLEMENTED (`DocumentRules`) |
 | Z-SDK-06 | SDK reads files in the JVM default charset | On Windows (Cp1252) the SDK misreads Arabic and reports a different invoice hash. `CliSdkValidator` passes `-Dfile.encoding=UTF-8`; with it the SDK hash equals ours | RESOLVED (our adapter) |
+| Z-SDK-08 | SDK 3.0.8 QR length rule BR-CL-KSA-14 | Limits the QR to 500 characters; the standard allows 700. A simplified QR with tag 9 is ~530 characters. We warn (`SDK_QR_LENGTH`) | OPEN |
 | Z-SDK-07 | SDK signature check on Java 17 | `[SIGNATURE] wrong signature Value` even for the SDK's own signed output, which verifies with OpenSSL; Java 16+ removed secp256k1 from SunEC. The SDK's signature check needs Java 11 | OPEN (install Java 11 for the SDK) |
 | Z-BIZ-01 | Reporting deadline | 24h per third-party sources | OPEN |
 | Z-BIZ-02 | Integration wave applicability (thresholds) | do not encode; merchant self-declares | OPEN |

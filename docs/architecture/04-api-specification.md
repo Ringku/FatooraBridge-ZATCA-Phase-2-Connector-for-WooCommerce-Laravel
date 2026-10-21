@@ -24,7 +24,8 @@ API key prefix encodes environment: a `fb_test_` key can only reach sandbox/simu
 | `POST /api/v1/invoices/{id}/retry` | `invoices:submit` | Only allowed from `FAILED` with transient cause |
 | `GET /api/v1/invoices/{id}/xml` | `invoices:read` | 302 to short-lived signed URL |
 | `GET /api/v1/invoices/{id}/pdf?lang=ar|en|bilingual` | `invoices:read` | 302 signed URL |
-| `GET /api/v1/invoices/{id}/qr` | `invoices:read` | `{tlv_base64, png_url}` |
+| `GET /api/v1/invoices/{id}/qr` | `invoices:read` | `{qr, profile, tags}` once signed (409 `DOCUMENT_NOT_SIGNED` before) |
+| `GET /api/v1/invoices/{id}/qr.svg` | `invoices:read` | QR image (SVG) |
 | `GET /api/v1/invoices/{id}/timeline` | `invoices:read` | Ordered technical events |
 | `POST /api/v1/credit-notes` | `credit_notes:write` | Requires reference to original invoice + reason |
 | `GET /api/v1/credit-notes[/{id}]` | `credit_notes:read` | |

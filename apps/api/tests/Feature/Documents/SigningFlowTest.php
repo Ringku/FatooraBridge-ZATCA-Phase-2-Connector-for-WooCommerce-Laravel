@@ -89,6 +89,43 @@ class SigningFlowTest extends TestCase
     }
 
     #[Test]
+    public function signed_documents_carry_a_qr_code_available_through_the_api(): void
+    {
+        $this->provisionEgsUnit($this->org);
+        $id = $this->createInvoice();
+        $document = $this->document($id);
+
+        $this->assertNotNull($document->qr_tlv_base64);
+        $this->withToken($this->key)->getJson("/api/v1/invoices/{$id}/qr")
+            ->assertOk()
+            ->assertJsonPath('data.qr', $document->qr_tlv_base64)
+            ->assertJsonPath('data.profile', 'zatca-qr-1.2')
+            ->assertJsonPath('data.tags.seller_vat_number', '399999999900003')
+            ->assertJsonPath('data.tags.total_with_vat', '115.00')
+            ->assertJsonPath('data.tags.vat_total', '15.00')
+            ->assertJsonPath('data.tags.invoice_hash', DB::table('document_hashes')->where('document_id', $id)->value('invoice_hash'));
+
+        $svg = $this->withToken($this->key)->get("/api/v1/invoices/{$id}/qr.svg")->assertOk();
+        $this->assertStringStartsWith('image/svg+xml', $svg->headers->get('Content-Type'));
+        $this->assertStringContainsString('<svg', $svg->getContent());
+
+        $xml = $this->withToken($this->key)->get("/api/v1/invoices/{$id}/xml")->assertOk();
+        $this->assertStringContainsString($document->qr_tlv_base64, $xml->getContent());
+        $this->assertStringContainsString('399999999900003_20261021T100000_', (string) $xml->headers->get('Content-Disposition'));
+    }
+
+    #[Test]
+    public function files_are_not_available_before_signing_or_to_other_tenants(): void
+    {
+        $id = $this->createInvoice(); // no EGS unit: stays QUEUED
+
+        $this->withToken($this->key)->getJson("/api/v1/invoices/{$id}/qr")->assertStatus(409)->assertJsonPath('error.code', 'DOCUMENT_NOT_SIGNED');
+
+        ['organization' => $other] = $this->registerAccount();
+        $this->withToken($this->issueApiKey($other, ['invoices:read']))->get("/api/v1/invoices/{$id}/xml")->assertStatus(404);
+    }
+
+    #[Test]
     public function a_signed_document_is_frozen(): void
     {
         $this->provisionEgsUnit($this->org);

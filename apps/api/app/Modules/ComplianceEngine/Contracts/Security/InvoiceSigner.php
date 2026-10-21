@@ -58,7 +58,20 @@ final class InvoiceSigner
         $this->xpath($dom)->query("//ds:Reference[@URI='#xadesSignedProperties']/ds:DigestValue")->item(0)
             ->textContent = XadesStamp::signedPropertiesDigest($signedProperties);
 
-        return new SignedInvoice((string) $dom->saveXML(), base64_encode($digest), $signatureValue, $certificate);
+        return new SignedInvoice(self::withoutRedundantNamespaces($dom), base64_encode($digest), $signatureValue, $certificate);
+    }
+
+    /**
+     * Serializes without the namespace declarations DOM repeats on inserted elements. Only
+     * redundant declarations go, so canonical forms (and therefore hashes) are unchanged.
+     */
+    public static function withoutRedundantNamespaces(DOMDocument $dom): string
+    {
+        $clean = new DOMDocument;
+        $clean->preserveWhiteSpace = true;
+        $clean->loadXML((string) $dom->saveXML(), LIBXML_NONET | LIBXML_NSCLEAN);
+
+        return (string) $clean->saveXML();
     }
 
     /** Security validation layer: hash, signed properties, certificate binding, signature. */

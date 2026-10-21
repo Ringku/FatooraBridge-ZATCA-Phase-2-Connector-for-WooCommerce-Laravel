@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\ComplianceEngine;
 
+use App\Modules\ComplianceEngine\Contracts\Qr\QrCodeService;
 use App\Modules\ComplianceEngine\Contracts\Security\InvoiceSigner;
 use App\Modules\ComplianceEngine\Contracts\Security\SigningCredential;
 use App\Modules\ComplianceEngine\Contracts\Validation\LayerStatus;
@@ -111,6 +112,23 @@ class OfficialToolingTest extends TestCase
             $this->assertSame(app(SdkValidator::class)->hash($unsigned), app(HashService::class)->hash($unsigned), $fixture);
             $this->assertSame(app(SdkValidator::class)->hash($signed->xml), $signed->invoiceHash, $fixture.' (signed)');
         }
+    }
+
+    #[Test]
+    public function a_standard_document_signed_with_qr_passes_every_sdk_check(): void
+    {
+        $this->requireSdk();
+        [$privatePem, $certificatePem] = TestSigningKeys::keyAndCertificate();
+        $keys = new TestSigningKeys;
+        $keys->add('k', $privatePem);
+        $signer = new InvoiceSigner(new HashService, new CertificateService, $keys);
+        $document = CanonicalFixtures::debitNote();
+
+        $signed = $signer->sign(app(XmlEngine::class)->generate($document, ChainContext::first())->xml, new SigningCredential('k', 'sandbox', $certificatePem), now());
+        $final = app(QrCodeService::class)->embed($signed->xml, app(QrCodeService::class)->build($document, $signed));
+        $result = app(SdkValidator::class)->validate($final, signed: true);
+
+        $this->assertSame(LayerStatus::Passed, $result->status, json_encode($result->toArray()));
     }
 
     private function requireXsd(): void
