@@ -1,0 +1,48 @@
+# 09 — Phased Development Roadmap
+
+Ordering follows prompt §58 but is re-cut around the MVP priority (§64) so a **sandbox-verified P0 slice** exists as early as possible. Durations are rough for a team of 2–3 senior engineers; they are planning aids, not commitments.
+
+## Milestones
+
+| Milestone | Contents | Exit criteria |
+|-----------|----------|---------------|
+| **M0 — Foundation** (Phases 1–3) | Architecture approval, monorepo, Docker dev env, CI, DB schema v1, Identity, Tenancy, RLS, roles, audit log, API keys, idempotency, request IDs | Tenant-isolation suite green; CI green; security review of auth |
+| **M1 — Engine** (Phases 4–8) | Canonical model, totals/VAT/rounding, UBL mapper, XSD validation, business rules engine, SDK sidecar, hash/sign, QR, golden corpus | Golden corpus passes **official SDK** validation for every document type; QR decode tests |
+| **M2 — ZATCA connectivity** (Phases 9–11) | Gateway adapter, API profiles, onboarding wizard (backend + UI), compliance checks, PCSID, reporting, clearance, retry/classification, error catalog, certificate monitoring | Full onboarding + reporting + clearance run end-to-end against ZATCA **developer-portal sandbox** and **simulation**, recorded as test evidence |
+| **M3 — Merchant MVP (P0 complete)** | Merchant dashboard (RTL/LTR), documents list/detail/timeline, health dashboard, PDF, public API v1 + OpenAPI | Definition of Done (§67) for every P0 feature; closed beta with 3–5 merchants on simulation |
+| **M4 — P1** (Phases 12–13) | WooCommerce plugin, credit/debit notes, refund policies, Laravel/PHP SDK, webhooks (outbox), notifications | Woo E2E suite; SDK contract tests; webhook delivery guarantees tested |
+| **M5 — P2** (Phases 14–16) | Agency dashboard, white-label, billing + usage metering, developer portal, analytics | Billing tests; agency isolation tests |
+| **M6 — Production readiness** (Phases 17–20) | Security hardening + external pentest, load tests, DR drill, runbooks, production deploy | §60 security review signed off; §61 checklist complete; restore drill passed |
+
+## Phase detail
+
+| # | Phase | Key deliverables | Depends on |
+|---|-------|------------------|------------|
+| 1 | Architecture | This package, approved decisions D1–D9, verification register owners | — |
+| 2 | Database | Migrations, RLS policies, immutability triggers, seeders, ERD generated from schema | 1 |
+| 3 | Auth / Multi-tenancy | Sanctum, MFA, roles/permissions, TenantContext, API keys, idempotency, rate limiting, audit | 2 |
+| 4 | Core invoice engine | CanonicalDocument, value objects, totals calculator, document state machine, Documents API (create/list/get) | 3 |
+| 5 | XML/UBL | Typed UBL model, versioned mapper, deterministic serializer, golden corpus | 4, Z-XML-* verified |
+| 6 | Validation | Rules engine + versioned rules, XSD, SDK sidecar, `/validate` | 5 |
+| 7 | Signing | KeyOperator/vault, HashService, SigningService, CertificateService, SignatureValidationService, chain locking | 5, Z-SEC-* verified |
+| 8 | QR | TLV encoder/decoder, QR image, consistency rule | 7, Z-QR-* verified |
+| 9 | ZATCA sandbox integration | Gateway HTTP client, `zatca_api_profiles`, mock gateway from recorded sandbox fixtures | 7, Z-API-* verified |
+| 10 | Reporting / Clearance | Submit jobs, failure classification, retries, reconciliation, error catalog | 9 |
+| 11 | Onboarding | CSR generation, wizard API + UI, compliance checks, PCSID, renewal, cert monitoring | 9, Z-CSR-*, Z-ONB-* verified |
+| 12 | WooCommerce | Plugin (§06.1) | API v1 stable |
+| 13 | Laravel SDK | php-sdk + laravel-sdk (§06.2) | API v1 stable |
+| 14 | Agency dashboard | Client management, cross-client status, agency roles | 3 |
+| 15 | Billing | Plans, gateway adapter (D8), usage metering, entitlements | 3 |
+| 16 | Developer portal | OpenAPI docs, guides, changelog, examples (PHP/Laravel/JS/cURL) | 12–13 |
+| 17 | Security hardening | Pentest, threat model review, CSP, WAF rules, secrets audit | all |
+| 18 | Testing | Coverage gaps, load tests (k6), chaos tests on ZATCA failures | all |
+| 19 | Performance | Query plans, indexes, caching, Octane evaluation | 18 |
+| 20 | Production deployment | IaC, DR, runbooks, monitoring/alerting, go-live checklist | all |
+
+**End of every phase:** run tests → fix → architecture review → security review → docs update → logical commits (per §58).
+
+## Immediate next steps after approval
+
+1. Assign an owner to verify each `Z-*` item in the [verification register](10-zatca-verification-register.md) against the current official ZATCA E-Invoicing pages, Developer Portal and SDK release (downloaded documents archived in `docs/zatca-sources/` with version + date + SHA-256).
+2. `git init`, scaffold the monorepo (D6), Docker Compose (Postgres, Redis, MinIO, Mailpit, gotenberg, sdk-validator stub), CI skeleton.
+3. Phase 2 migrations from [03-database-erd.md](03-database-erd.md).

@@ -1,0 +1,29 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies / builds
+vendor/
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# Tooling
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local scratch
+info.txt
