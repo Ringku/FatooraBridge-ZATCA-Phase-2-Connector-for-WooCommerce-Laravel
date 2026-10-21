@@ -68,6 +68,26 @@ return [
         'stale_after_seconds' => (int) env('FATOORA_SUBMIT_STALE_AFTER', 600),
     ],
 
+    /*
+    | EGS onboarding (docs/architecture/05 §5). The certificate template name goes into the
+    | CSR (extension 1.3.6.1.4.1.311.20.2). "TSTZATCA-Code-Signing" was accepted by the ZATCA
+    | sandbox (2026-10-21); "ZATCA-Code-Signing" is what SDK 3.0.8 uses outside -nonprod and is
+    | not yet verified live. The simulation value is unknown: onboarding there is refused
+    | until it is verified (register Z-CSR-02).
+    */
+    'onboarding' => [
+        'certificate_templates' => [
+            'sandbox' => 'TSTZATCA-Code-Signing',
+            'simulation' => env('FATOORA_CSR_TEMPLATE_SIMULATION'),
+            'production' => env('FATOORA_CSR_TEMPLATE_PRODUCTION', 'ZATCA-Code-Signing'),
+        ],
+        // EGS serial number "1-<solution provider>|2-<model or version>|3-<serial>".
+        'solution_name' => 'FatooraBridge',
+        'solution_version' => env('FATOORA_SOLUTION_VERSION', '1.0'),
+        // Warn this many days before a production certificate expires.
+        'certificate_warning_days' => (int) env('FATOORA_CERT_WARNING_DAYS', 30),
+    ],
+
     // Private disk for signed XML and PDFs (S3-compatible in production).
     'artifacts' => [
         'disk' => env('FATOORA_ARTIFACT_DISK', 'local'),

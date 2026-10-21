@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('fatoora:submissions:dispatch')->everyMinute()->withoutOverlapping();
+Schedule::command('fatoora:certificates:check')->dailyAt('06:00');

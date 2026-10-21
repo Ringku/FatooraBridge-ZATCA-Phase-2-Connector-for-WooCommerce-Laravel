@@ -28,6 +28,22 @@ final class TestSigningKeys implements KeyOperator
         return [$privatePem, $certificatePem];
     }
 
+    /**
+     * Stand-in for the ZATCA CA: issues a certificate for the key in a CSR, signed by a
+     * throwaway test CA. Proves the CSR parses and gives a certificate matching the EGS key.
+     */
+    public static function certificateForCsr(string $csrPem, int $days = 30): string
+    {
+        [$caKeyPem, $caCertificatePem] = self::keyAndCertificate('TEST-ZATCA-CA');
+        $config = self::config();
+        $certificate = openssl_csr_sign($csrPem, $caCertificatePem, $caKeyPem, $days, [...$config, 'digest_alg' => 'sha256'], random_int(1, PHP_INT_MAX));
+        if ($certificate === false || ! openssl_x509_export($certificate, $certificatePem)) {
+            throw new RuntimeException('Could not issue a test certificate for the CSR: '.openssl_error_string());
+        }
+
+        return $certificatePem;
+    }
+
     public function add(string $reference, string $privatePem): void
     {
         $this->keys[$reference] = $privatePem;

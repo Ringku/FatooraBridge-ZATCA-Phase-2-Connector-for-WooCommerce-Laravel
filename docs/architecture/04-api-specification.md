@@ -41,6 +41,20 @@ API key prefix encodes environment: a `fb_test_` key can only reach sandbox/simu
 | `GET /api/v1/usage` | `usage:read` | Current period metrics vs plan limits |
 | `GET /api/v1/ping` | any | Connection test (returns org, env, key scopes) |
 
+## 3a. Dashboard: EGS onboarding (implemented, Phase 11)
+
+Session auth (`/app`, `X-Organization-Id`), permission `egs.view` for reads and `egs.onboard` for writes. Every step answers with the session: `current_step`, `next_action`, `steps` (status, time, ZATCA request id). Failures return ZATCA's codes and messages verbatim with a catalog explanation.
+
+| Endpoint | Notes |
+|----------|-------|
+| `GET /app/egs-units` | Units with status, invoice type, last ICV, certificate expiry (`expires_soon`) |
+| `POST /app/egs-units` | `{name, environment, invoice_type: 1000|0100|1100, location, industry, branch_name?, common_name?, organization_unit?}` → 201 session. Checks CSR rules (422 `INVALID_CSR_INPUT`), the environment (422 `ZATCA_ENVIRONMENT_NOT_AVAILABLE` while unverified) and that sample documents from the organization profile validate (422 `ORGANIZATION_PROFILE_INCOMPLETE`) before any OTP is used |
+| `GET /app/onboarding/{id}` | Session state |
+| `POST /app/onboarding/{id}/compliance-csid` | `{otp}` (six digits, never stored) |
+| `POST /app/onboarding/{id}/compliance-checks` | Sends the required sample set; re-runnable until all pass |
+| `POST /app/onboarding/{id}/production-csid` | 409 `COMPLIANCE_CHECKS_REQUIRED` until all checks passed; on success the unit is active |
+| `POST /app/egs-units/{id}/renew` | `{otp}`; new key and CSR; 409 `RENEWAL_REQUIRES_COMPLIANCE` when ZATCA answers 428 |
+
 ## 3. Create invoice — example
 
 ```http
