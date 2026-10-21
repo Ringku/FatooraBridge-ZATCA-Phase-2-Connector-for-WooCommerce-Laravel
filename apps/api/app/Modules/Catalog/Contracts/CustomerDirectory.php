@@ -37,6 +37,7 @@ final class CustomerDirectory
                 'city' => $customer->city,
                 'postal_code' => $customer->postal_code,
                 'country_code' => $customer->country_code,
+                'country_subentity' => $customer->country_subentity,
             ],
         ];
     }

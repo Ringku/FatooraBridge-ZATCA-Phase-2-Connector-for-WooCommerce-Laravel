@@ -58,6 +58,7 @@ class CreateInvoiceRequest extends FormRequest
             'customer.address.district' => ['nullable', 'string', 'max:255'],
             'customer.address.city' => ['nullable', 'string', 'max:255'],
             'customer.address.postal_code' => ['nullable', 'string', 'max:16'],
+            'customer.address.country_subentity' => ['nullable', 'string', 'max:127'],
             'customer.address.country_code' => ['nullable', 'string', 'regex:/^[A-Za-z]{2}$/'],
 
             'lines' => ['required', 'array', 'min:1', 'max:1000'],
@@ -139,7 +140,7 @@ class CreateInvoiceRequest extends FormRequest
                 'other_id' => $customer['other_id'] ?? null,
                 'other_id_scheme' => $customer['other_id_scheme'] ?? null,
                 'address' => isset($customer['address']) ? [
-                    ...array_fill_keys(['street', 'building_number', 'additional_number', 'district', 'city', 'postal_code'], null),
+                    ...array_fill_keys(['street', 'building_number', 'additional_number', 'district', 'city', 'postal_code', 'country_subentity'], null),
                     ...$customer['address'],
                     'country_code' => isset($customer['address']['country_code']) ? strtoupper($customer['address']['country_code']) : null,
                 ] : null,

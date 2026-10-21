@@ -43,7 +43,7 @@ final class CanonicalFixtures
             name: 'Fatoora Bridge Test Trading Co.',
             vatNumber: '399999999900003',
             commercialRegistration: '1010010000',
-            address: new Address('King Fahd Road', '1234', '5678', 'Al Olaya', 'Riyadh', '12211', 'SA'),
+            address: new Address('King Fahd Road', '1234', '5678', 'Al Olaya', 'Riyadh', '12211', 'SA', 'Riyadh Region'),
         );
     }
 
@@ -52,7 +52,7 @@ final class CanonicalFixtures
         return new Party(
             name: 'Buyer Industries LLC',
             vatNumber: '300000000000003',
-            address: new Address('Prince Sultan Street', '4321', '8765', 'Al Rawdah', 'Jeddah', '23431', 'SA'),
+            address: new Address('Prince Sultan Street', '4321', '8765', 'Al Rawdah', 'Jeddah', '23431', 'SA', 'Makkah Region'),
         );
     }
 
@@ -80,7 +80,6 @@ final class CanonicalFixtures
             self::line('Standard item', '1', '100.00'),
             self::line('Exported goods', '2', '250.00', category: 'Z', rate: '0', exemptionCode: 'VATEX-SA-32', exemptionText: 'Export of goods'),
             self::line('Life insurance', '1', '80.00', category: 'E', rate: '0', exemptionCode: 'VATEX-SA-29-7', exemptionText: 'Life insurance services mentioned in Article 29 of the VAT Regulations'),
-            self::line('Out of scope fee', '1', '20.00', category: 'O', rate: '0', exemptionCode: 'VATEX-SA-OOS', exemptionText: 'Government fee collected on behalf of authority'),
         ], buyer: self::businessBuyer(), supplyDate: '2026-10-21', payment: ['means_code' => '42']);
     }
 

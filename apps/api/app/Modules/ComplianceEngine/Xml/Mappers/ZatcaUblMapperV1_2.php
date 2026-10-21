@@ -168,6 +168,7 @@ final class ZatcaUblMapperV1_2 implements UblMapper
             UblNode::cbc('CitySubdivisionName', $address->district),
             UblNode::cbc('CityName', $address->city),
             UblNode::cbc('PostalZone', $address->postalCode),
+            UblNode::cbc('CountrySubentity', $address->countrySubentity),           // required by SDK 3.0.8 BR-KSA-10
             UblNode::cac('Country', [UblNode::cbc('IdentificationCode', $address->countryCode)]),
         ]);
     }

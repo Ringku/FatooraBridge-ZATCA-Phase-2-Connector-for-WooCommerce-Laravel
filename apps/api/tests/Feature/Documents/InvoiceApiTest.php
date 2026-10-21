@@ -24,6 +24,8 @@ class InvoiceApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // These tests cover creation and lifecycle mechanics; validation-on-create has its own tests.
+        config(['fatoora.validation.on_create' => false]);
         $this->seedAccessControl();
         $this->seed(TaxCategorySeeder::class);
 

@@ -1,5 +1,10 @@
 <?php
 
+use App\Modules\ComplianceEngine\Validation\BusinessRules\BuyerRules;
+use App\Modules\ComplianceEngine\Validation\BusinessRules\DocumentRules;
+use App\Modules\ComplianceEngine\Validation\BusinessRules\SellerRules;
+use App\Modules\ComplianceEngine\Validation\BusinessRules\VatRules;
+
 return [
 
     'api' => [
@@ -7,6 +12,7 @@ return [
         'rate_limits' => [
             'per_key_per_minute' => (int) env('FATOORA_API_RATE_PER_KEY', 120),
             'per_organization_per_minute' => (int) env('FATOORA_API_RATE_PER_ORG', 600),
+            'validate_per_minute' => (int) env('FATOORA_API_RATE_VALIDATE', 30),
         ],
     ],
 
@@ -38,8 +44,34 @@ return [
     ],
 
     'validation' => [
-        // 15 digits starting and ending with 3. REQUIRES OFFICIAL ZATCA VERIFICATION (Z-XML-06).
+        // 15 digits starting and ending with 3 (XML Std v1.2 BR-KSA-40/44).
         'vat_number_pattern' => '/^3\d{13}3$/',
+
+        // Validate every new document in the background (queue "validation").
+        'on_create' => (bool) env('FATOORA_VALIDATE_ON_CREATE', true),
+
+        // Business rule groups run on every document (validation layer 2).
+        'business_rules' => [
+            SellerRules::class,
+            BuyerRules::class,
+            DocumentRules::class,
+            VatRules::class,
+        ],
+        // Individual issue codes switched off (e.g. while ZATCA clarifies a rule).
+        'disabled_rules' => array_filter(explode(',', (string) env('FATOORA_DISABLED_RULES', ''))),
+
+        // UBL 2.1 Invoice XSD (layer 3). The ZATCA SDK ships one under Data/Schemas/xsds.
+        'ubl_xsd' => env('FATOORA_UBL_XSD'),
+
+        // Official ZATCA SDK (layer "zatca_sdk"). Unset = unavailable, never "passed".
+        'sdk' => [
+            'home' => env('FATOORA_SDK_HOME'),
+            'java' => env('FATOORA_SDK_JAVA', 'java'),
+            'timeout' => (int) env('FATOORA_SDK_TIMEOUT', 90),
+            'run_on_create' => (bool) env('FATOORA_SDK_ON_CREATE', false),
+            // Rules an unsigned document must fail; re-checked after signing (Phase 7/8).
+            'deferred_until_signed' => ['BR-KSA-27', 'BR-KSA-28', 'BR-KSA-29', 'BR-KSA-30', 'BR-KSA-60'],
+        ],
     ],
 
 ];

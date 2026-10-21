@@ -36,6 +36,7 @@
         <cbc:CitySubdivisionName>Al Olaya</cbc:CitySubdivisionName>
         <cbc:CityName>Riyadh</cbc:CityName>
         <cbc:PostalZone>12211</cbc:PostalZone>
+        <cbc:CountrySubentity>Riyadh Region</cbc:CountrySubentity>
         <cac:Country>
           <cbc:IdentificationCode>SA</cbc:IdentificationCode>
         </cac:Country>

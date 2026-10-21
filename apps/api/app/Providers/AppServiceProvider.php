@@ -41,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute((int) config('fatoora.auth.attempts_per_minute_per_ip'))
             ->by('auth|'.$request->ip()));
 
+        RateLimiter::for('validate', fn (Request $request) => Limit::perMinute((int) config('fatoora.api.rate_limits.validate_per_minute'))
+            ->by('validate|'.($request->attributes->get(ApiKeyPrincipal::REQUEST_ATTRIBUTE)?->organizationId ?? $request->ip())));
+
         // Both the key and its organization must stay under their limits.
         RateLimiter::for('public-api', function (Request $request) {
             $principal = $request->attributes->get(ApiKeyPrincipal::REQUEST_ATTRIBUTE);

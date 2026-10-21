@@ -66,6 +66,18 @@ Tests use the `fatoorabridge_test` database on the owner connection. With
 runtime role whenever a tenant is set, so HTTP tests run under row-level security. Database-level
 tests switch explicitly with `Tests\Concerns\InteractsWithTenantDatabase::actAsRuntimeRole`.
 
+## ZATCA SDK and UBL XSD (validation layers)
+
+1. Download the SDK from the official ZATCA page (accept its terms), see `docs/zatca-sources/README.md` for the checksum.
+2. Extract it into its own folder, e.g. `C:\Users\User\devtools\zatca-sdk\`.
+3. **Do not run the SDK's `install.bat`**: it rewrites user environment variables (including `SETX PATH ""`). FatooraBridge writes a per-run `config.json` and passes `SDK_CONFIG` only to the Java process.
+4. Point `apps/api/.env` at it (Java 11+ on PATH, or `FATOORA_SDK_JAVA`):
+   ```
+   FATOORA_UBL_XSD=C:/Users/User/devtools/zatca-sdk/zatca-envoice-sdk-203/Data/Schemas/xsds/UBL2.1/xsd/maindoc/UBL-Invoice-2.1.xsd
+   FATOORA_SDK_HOME=C:/Users/User/devtools/zatca-sdk/zatca-envoice-sdk-203
+   ```
+Without these, the schema and SDK layers report `unavailable` and `OfficialToolingTest` is skipped.
+
 ## Seed roles and permissions
 
 ```bash

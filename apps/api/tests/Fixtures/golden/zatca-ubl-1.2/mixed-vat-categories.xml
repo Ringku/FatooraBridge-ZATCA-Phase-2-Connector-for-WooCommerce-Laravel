@@ -30,6 +30,7 @@
         <cbc:CitySubdivisionName>Al Olaya</cbc:CitySubdivisionName>
         <cbc:CityName>Riyadh</cbc:CityName>
         <cbc:PostalZone>12211</cbc:PostalZone>
+        <cbc:CountrySubentity>Riyadh Region</cbc:CountrySubentity>
         <cac:Country>
           <cbc:IdentificationCode>SA</cbc:IdentificationCode>
         </cac:Country>
@@ -54,6 +55,7 @@
         <cbc:CitySubdivisionName>Al Rawdah</cbc:CitySubdivisionName>
         <cbc:CityName>Jeddah</cbc:CityName>
         <cbc:PostalZone>23431</cbc:PostalZone>
+        <cbc:CountrySubentity>Makkah Region</cbc:CountrySubentity>
         <cac:Country>
           <cbc:IdentificationCode>SA</cbc:IdentificationCode>
         </cac:Country>
@@ -94,19 +96,6 @@
       </cac:TaxCategory>
     </cac:TaxSubtotal>
     <cac:TaxSubtotal>
-      <cbc:TaxableAmount currencyID="SAR">20.00</cbc:TaxableAmount>
-      <cbc:TaxAmount currencyID="SAR">0.00</cbc:TaxAmount>
-      <cac:TaxCategory>
-        <cbc:ID>O</cbc:ID>
-        <cbc:Percent>0.00</cbc:Percent>
-        <cbc:TaxExemptionReasonCode>VATEX-SA-OOS</cbc:TaxExemptionReasonCode>
-        <cbc:TaxExemptionReason>Government fee collected on behalf of authority</cbc:TaxExemptionReason>
-        <cac:TaxScheme>
-          <cbc:ID>VAT</cbc:ID>
-        </cac:TaxScheme>
-      </cac:TaxCategory>
-    </cac:TaxSubtotal>
-    <cac:TaxSubtotal>
       <cbc:TaxableAmount currencyID="SAR">100.00</cbc:TaxableAmount>
       <cbc:TaxAmount currencyID="SAR">15.00</cbc:TaxAmount>
       <cac:TaxCategory>
@@ -132,11 +121,11 @@
     </cac:TaxSubtotal>
   </cac:TaxTotal>
   <cac:LegalMonetaryTotal>
-    <cbc:LineExtensionAmount currencyID="SAR">700.00</cbc:LineExtensionAmount>
-    <cbc:TaxExclusiveAmount currencyID="SAR">700.00</cbc:TaxExclusiveAmount>
-    <cbc:TaxInclusiveAmount currencyID="SAR">715.00</cbc:TaxInclusiveAmount>
+    <cbc:LineExtensionAmount currencyID="SAR">680.00</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="SAR">680.00</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="SAR">695.00</cbc:TaxInclusiveAmount>
     <cbc:AllowanceTotalAmount currencyID="SAR">0.00</cbc:AllowanceTotalAmount>
-    <cbc:PayableAmount currencyID="SAR">715.00</cbc:PayableAmount>
+    <cbc:PayableAmount currencyID="SAR">695.00</cbc:PayableAmount>
   </cac:LegalMonetaryTotal>
   <cac:InvoiceLine>
     <cbc:ID>1</cbc:ID>
@@ -202,27 +191,6 @@
     </cac:Item>
     <cac:Price>
       <cbc:PriceAmount currencyID="SAR">80</cbc:PriceAmount>
-    </cac:Price>
-  </cac:InvoiceLine>
-  <cac:InvoiceLine>
-    <cbc:ID>4</cbc:ID>
-    <cbc:InvoicedQuantity unitCode="PCE">1</cbc:InvoicedQuantity>
-    <cbc:LineExtensionAmount currencyID="SAR">20.00</cbc:LineExtensionAmount>
-    <cac:TaxTotal>
-      <cbc:TaxAmount currencyID="SAR">0.00</cbc:TaxAmount>
-      <cbc:RoundingAmount currencyID="SAR">20.00</cbc:RoundingAmount>
-    </cac:TaxTotal>
-    <cac:Item>
-      <cbc:Name>Out of scope fee</cbc:Name>
-      <cac:ClassifiedTaxCategory>
-        <cbc:ID>O</cbc:ID>
-        <cac:TaxScheme>
-          <cbc:ID>VAT</cbc:ID>
-        </cac:TaxScheme>
-      </cac:ClassifiedTaxCategory>
-    </cac:Item>
-    <cac:Price>
-      <cbc:PriceAmount currencyID="SAR">20</cbc:PriceAmount>
     </cac:Price>
   </cac:InvoiceLine>
 </Invoice>

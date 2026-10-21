@@ -12,6 +12,8 @@ final readonly class Address
         public ?string $city = null,
         public ?string $postalCode = null,
         public ?string $countryCode = null,
+        /** Region / province (cbc:CountrySubentity). */
+        public ?string $countrySubentity = null,
     ) {}
 
     /** @param  array<string, mixed>  $data */
@@ -25,6 +27,7 @@ final readonly class Address
             city: $data['city'] ?? null,
             postalCode: $data['postal_code'] ?? null,
             countryCode: $data['country_code'] ?? null,
+            countrySubentity: $data['country_subentity'] ?? null,
         );
     }
 
@@ -39,6 +42,7 @@ final readonly class Address
             'city' => $this->city,
             'postal_code' => $this->postalCode,
             'country_code' => $this->countryCode,
+            'country_subentity' => $this->countrySubentity,
         ];
     }
 }

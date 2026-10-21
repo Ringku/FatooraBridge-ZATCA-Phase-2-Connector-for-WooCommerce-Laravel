@@ -10,8 +10,8 @@ use App\Modules\Tenancy\Domain\Models\Organization;
 final class OrganizationProfiles
 {
     /**
-     * Seller data in the canonical Party array shape. The seller address is collected by the
-     * onboarding wizard (Phase 11); until then it is absent and later validation reports it.
+     * Seller data in the canonical Party array shape. Missing profile data is passed through
+     * as null so validation can report exactly what to complete.
      *
      * @return array<string, mixed>
      */
@@ -26,7 +26,16 @@ final class OrganizationProfiles
             'commercial_registration' => $organization->commercial_registration,
             'other_id' => null,
             'other_id_scheme' => null,
-            'address' => null,
+            'address' => [
+                'street' => $organization->street,
+                'building_number' => $organization->building_number,
+                'additional_number' => $organization->additional_number,
+                'district' => $organization->district,
+                'city' => $organization->city,
+                'postal_code' => $organization->postal_code,
+                'country_code' => $organization->country_code,
+                'country_subentity' => $organization->country_subentity,
+            ],
         ];
     }
 }

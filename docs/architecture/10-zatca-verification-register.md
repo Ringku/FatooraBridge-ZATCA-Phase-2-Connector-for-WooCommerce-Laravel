@@ -15,7 +15,7 @@
 | Z-DOC-01 | Current XML Implementation Standard version | v1.2 (2023-05-19); official PDF archived in `docs/zatca-sources/` (SHA-256 `5aa15ff9…2685e`). No newer version found on 2026-10-21 | VERIFIED (content); re-check for newer versions |
 | Z-DOC-02 | Current Security Features Implementation Standards version | v1.2 (2023-05-19) | UNVERIFIED-LATEST |
 | Z-DOC-03 | Current Data Dictionary version | unknown | OPEN |
-| Z-DOC-04 | Current SDK version, licence, redistribution terms | unknown | OPEN |
+| Z-DOC-04 | Current SDK version, licence, redistribution terms | Public download `zatca-envoice-sdk-203.zip` (SHA-256 `1a7df6d9…c5ae3`): CLI/SDK 3.0.8, LGPL v3; download page terms: passing the SDK is not ZATCA approval. Bundled ZATCA rules file is dated **2021-08-19**, older than XML Std v1.2 (2023) — a newer SDK may exist behind the Fatoora developer portal login | PARTIAL (newer SDK OPEN) |
 | Z-API-00 | Base URLs per environment (developer-portal / simulation / core) | stored in `zatca_api_profiles` only | OPEN |
 | Z-API-01 | Compliance CSID endpoint, request body (CSR base64), OTP header | from developer portal API docs | OPEN |
 | Z-API-02 | Compliance invoice check endpoint & payload | invoiceHash, uuid, invoice (base64) | OPEN |
@@ -45,7 +45,12 @@
 | Z-XML-04 | Rounding rules & tolerances | Half-up; totals at 2 decimals; category VAT rounded at document level, not summed from line VAT (§10); line gross and line allowance rounded separately (§9.3). Implemented with `vat_strategy=per_category` | VERIFIED |
 | Z-XML-05 | Credit/debit note reason & billing reference requirements | Reason (KSA-10) in `cac:PaymentMeans/cbc:InstructionNote` (BR-KSA-17); billing reference ID mandatory (BR-KSA-56) | VERIFIED |
 | Z-XML-06 | Buyer data requirements for standard vs simplified; VAT number format | VAT number 15 digits, first and last digit 3 (BR-KSA-40/44); standard: buyer name (BR-KSA-42), buyer VAT number or other ID with scheme (BR-KSA-14/81), address rules (BR-KSA-10/63). Enforcement belongs to Phase 6 | VERIFIED (rules); enforcement OPEN |
-| Z-XML-07 | Details not fixed by the XML standard text | ICV/PIH reference IDs `ICV`/`PIH`, PIH `mimeCode="text/plain"`, additional address number in `cbc:PlotIdentification`, empty `cac:AccountingCustomerParty` for simplified documents without a buyer, order of the two `cac:TaxTotal` elements. Needs the Data Dictionary and SDK sample XMLs | OPEN |
+| Z-XML-07 | Details not fixed by the XML standard text | ICV/PIH reference IDs `ICV`/`PIH`, PIH `mimeCode="text/plain"`, additional address number in `cbc:PlotIdentification`, empty `cac:AccountingCustomerParty` for simplified documents without a buyer, order of the two `cac:TaxTotal` elements. All pass the UBL 2.1 XSD and SDK 3.0.8 (XSD, EN and KSA rules) on the golden corpus; SDK `pih.txt` equals our first-PIH constant | VERIFIED (SDK 3.0.8); Data Dictionary cross-check OPEN |
+| Z-SDK-01 | SDK 3.0.8 crashes on several document-level allowances/charges | EN rule BR-O-03 calls `string-length()` on all `ChargeIndicator`s; with two or more it raises `SaxonApiException`. The standard allows several. We warn (`SDK_MULTIPLE_ALLOWANCE_CHARGES`) | OPEN (ask ZATCA / newer SDK) |
+| Z-SDK-02 | SDK 3.0.8 BR-KSA-50 on simplified documents | Requires line VAT to equal net × rate/100 exactly (floating point), so any line whose product has more than two decimals fails although amounts must be rounded to two decimals (BR-KSA-DEC). We keep spec rounding and warn (`SDK_LINE_VAT_NOT_EXACT`) | OPEN |
+| Z-SDK-03 | SDK 3.0.8 BR-S-10 | Rejects any exemption reason anywhere in a document that has an S breakdown, i.e. S cannot be combined with Z/E, contradicting the §9.6 example. We warn (`SDK_STANDARD_WITH_EXEMPTIONS`) | OPEN |
+| Z-SDK-04 | SDK 3.0.8 BR-KSA-10 buyer address | Also requires `cbc:CountrySubentity` and `cbc:CitySubdivisionName`, beyond the standard text. Implemented as errors (region added to addresses) | IMPLEMENTED; confirm with newer SDK |
+| Z-SDK-05 | SDK 3.0.8 BR-KSA-16 payment means codes | Accepts only 1, 10, 30, 42, 48 | IMPLEMENTED (`DocumentRules`) |
 | Z-BIZ-01 | Reporting deadline | 24h per third-party sources | OPEN |
 | Z-BIZ-02 | Integration wave applicability (thresholds) | do not encode; merchant self-declares | OPEN |
 | Z-BIZ-03 | Credit note kind must follow original invoice kind | unknown | OPEN |

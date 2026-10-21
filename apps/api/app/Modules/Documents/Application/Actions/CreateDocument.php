@@ -4,9 +4,12 @@ namespace App\Modules\Documents\Application\Actions;
 
 use App\Modules\Catalog\Contracts\CustomerDirectory;
 use App\Modules\Catalog\Contracts\TaxCategoryRegistry;
+use App\Modules\ComplianceEngine\Contracts\Canonical\CanonicalDocument;
 use App\Modules\ComplianceEngine\Contracts\Canonical\InvoiceKind;
+use App\Modules\ComplianceEngine\Contracts\Canonical\Party;
 use App\Modules\ComplianceEngine\Contracts\Canonical\TaxSubtotal;
 use App\Modules\Documents\Application\Data\CreateDocumentData;
+use App\Modules\Documents\Application\Jobs\ValidateDocumentJob;
 use App\Modules\Documents\Domain\Calculation\AllowanceChargeInput;
 use App\Modules\Documents\Domain\Calculation\CalculationFailed;
 use App\Modules\Documents\Domain\Calculation\CalculationPolicy;
@@ -47,6 +50,66 @@ final class CreateDocument
     public function handle(CreateDocumentData $data): Document
     {
         $organizationId = $this->tenant->require();
+        [$buyer, $result] = $this->prepare($data);
+
+        $this->ensureUnique($data);
+
+        try {
+            $document = DB::transaction(fn () => $this->persist($organizationId, $data, $buyer, $result));
+        } catch (QueryException $e) {
+            throw $this->translateUniqueViolation($e) ?? $e;
+        }
+
+        if (config('fatoora.validation.on_create')) {
+            ValidateDocumentJob::dispatch($organizationId, $document->id, (bool) config('fatoora.validation.sdk.run_on_create'))->afterCommit();
+        }
+
+        return $document;
+    }
+
+    /**
+     * Builds the canonical document for the input without storing anything, for dry-run
+     * validation. Input errors throw exactly as in handle().
+     *
+     * @throws ApiException
+     */
+    public function draft(CreateDocumentData $data): CanonicalDocument
+    {
+        $organizationId = $this->tenant->require();
+        [$buyer, $result] = $this->prepare($data);
+
+        return new CanonicalDocument(
+            id: (string) Str::uuid7(),
+            type: $data->type,
+            kind: $data->kind,
+            number: $data->number->value,
+            uuid: (string) Str::uuid(),
+            issueDate: $data->issueDate,
+            issueTime: $data->issueTime,
+            currency: $data->currency->value,
+            taxCurrency: 'SAR',
+            seller: Party::fromArray($this->organizations->sellerSnapshot($organizationId)),
+            buyer: $buyer === null ? null : Party::fromArray($buyer),
+            lines: $result->lines,
+            allowanceCharges: $result->allowanceCharges,
+            taxSubtotals: $result->taxSubtotals,
+            totals: $result->totals,
+            environment: $data->environment,
+            supplyDate: $data->supplyDate,
+            exchangeRate: $data->exchangeRate,
+            payment: $data->payment,
+        );
+    }
+
+    /**
+     * Input checks that need data, then the calculation.
+     *
+     * @return array{0: array<string, mixed>|null, 1: CalculationResult}
+     *
+     * @throws ApiException INVALID_INVOICE
+     */
+    private function prepare(CreateDocumentData $data): array
+    {
         $errors = $this->checkTaxCategories($data);
         $lines = $this->withOfficialExemptionTexts($data->lines);
 
@@ -78,13 +141,7 @@ final class CreateDocument
             throw new ApiException('INVALID_INVOICE', 'Invoice validation failed.', 422, $errors);
         }
 
-        $this->ensureUnique($data);
-
-        try {
-            return DB::transaction(fn () => $this->persist($organizationId, $data, $buyer, $result));
-        } catch (QueryException $e) {
-            throw $this->translateUniqueViolation($e) ?? $e;
-        }
+        return [$buyer, $result];
     }
 
     /** @param  array<string, mixed>|null  $buyer */
