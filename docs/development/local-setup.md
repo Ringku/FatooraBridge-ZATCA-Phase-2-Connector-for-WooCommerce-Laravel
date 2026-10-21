@@ -1,0 +1,65 @@
+# Local Development Setup
+
+Two supported options. Docker is preferred once available; the native setup is what the
+current Windows development machine uses.
+
+## Option A — Docker
+
+```bash
+docker compose -f infra/docker/compose.dev.yml up -d
+```
+
+Then create the runtime role (Option B, step 3 SQL) inside the container's database.
+
+## Option B — Native (Windows, no admin rights)
+
+Installed under `C:\Users\User\devtools` (not on PATH; call by absolute path):
+
+| Tool | Path | Source |
+|------|------|--------|
+| PHP 8.4.26 NTS x64 | `devtools\php84\php.exe` | downloads.php.net (SHA-256 verified) |
+| PostgreSQL 17.10 | `devtools\pgsql\bin\` | EnterpriseDB Windows binaries |
+| Cluster data | `devtools\pgdata` | `initdb`, listens on localhost:5432 only |
+
+1. **PHP extensions** enabled in `php84\php.ini`: curl, fileinfo, gd, intl, mbstring, openssl, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, sodium, zip.
+2. **Start / stop PostgreSQL**
+   ```bash
+   /c/Users/User/devtools/pgsql/bin/pg_ctl.exe -D /c/Users/User/devtools/pgdata -l /c/Users/User/devtools/pgdata/server.log start
+   ```
+   ```bash
+   /c/Users/User/devtools/pgsql/bin/pg_ctl.exe -D /c/Users/User/devtools/pgdata stop
+   ```
+3. **Roles and databases** (run once as `postgres`; local-dev passwords only):
+   ```sql
+   CREATE ROLE fatoorabridge LOGIN PASSWORD 'fatoorabridge' NOSUPERUSER NOBYPASSRLS CREATEROLE;
+   CREATE ROLE fatoorabridge_app LOGIN PASSWORD 'fatoorabridge_app' NOSUPERUSER NOBYPASSRLS;
+   GRANT fatoorabridge_app TO fatoorabridge;  -- lets tests SET ROLE to exercise RLS
+   CREATE DATABASE fatoorabridge OWNER fatoorabridge;
+   CREATE DATABASE fatoorabridge_test OWNER fatoorabridge;
+   -- in each database:
+   REVOKE ALL ON SCHEMA public FROM PUBLIC;
+   ALTER SCHEMA public OWNER TO fatoorabridge;
+   GRANT USAGE ON SCHEMA public TO fatoorabridge_app;
+   ```
+
+## Database roles
+
+| Role | Used by | Rights |
+|------|---------|--------|
+| `fatoorabridge` (owner) | migrations, cross-tenant system jobs (`pgsql_owner` connection) | owns tables, not subject to RLS |
+| `fatoorabridge_app` (runtime) | request handling (`pgsql` connection, default) | DML only, subject to RLS; append-only tables are INSERT/SELECT |
+
+Migrations must run on the owner connection:
+
+```bash
+/c/Users/User/devtools/php84/php.exe artisan migrate --database=pgsql_owner
+```
+
+## Tests
+
+```bash
+/c/Users/User/devtools/php84/php.exe artisan test
+```
+
+Tests use the `fatoorabridge_test` database on the owner connection and switch to the runtime
+role inside the test transaction (`Tests\Concerns\InteractsWithTenantDatabase::actAsRuntimeRole`).

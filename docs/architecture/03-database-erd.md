@@ -278,7 +278,8 @@ erDiagram
 
 ## 6. Immutability
 
-- Once a document leaves `DRAFT`, a DB trigger rejects updates to financial columns and lines; only status columns may change.
+- Once a document receives an ICV (it has entered the signing chain), a DB trigger rejects updates to its identity/financial columns, rejects deletion, and freezes its lines, allowances/charges and references; only status columns may change. Before that point a `VALIDATION_FAILED` document can still be corrected (see lifecycle in doc 05).
+- `egs_units.last_icv` can only increase (trigger).
 - `audit_logs`, `document_hashes`, `zatca_responses`, `submission_attempts`: application DB role has `INSERT, SELECT` only (no `UPDATE/DELETE`).
 
 ## 7. Retention classes

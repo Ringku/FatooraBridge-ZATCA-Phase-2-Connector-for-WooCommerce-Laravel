@@ -22,6 +22,7 @@ Directories are created as each phase begins (see the [roadmap](docs/architectur
 
 ## Documentation
 
+- [Local development setup](docs/development/local-setup.md)
 - [Architecture package](docs/architecture/README.md)
 - [ZATCA verification register](docs/architecture/10-zatca-verification-register.md)
 - [Original product specification](prompt.txt)
