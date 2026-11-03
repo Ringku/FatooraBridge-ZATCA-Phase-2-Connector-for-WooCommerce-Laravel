@@ -1,6 +1,9 @@
 <?php
 
 use App\Modules\Documents\Http\Controllers\DashboardDocumentController;
+use App\Modules\Documents\Http\Controllers\DashboardDocumentFileController;
+use App\Modules\Documents\Http\Controllers\DashboardSummaryController;
+use App\Modules\Documents\Http\Controllers\DashboardValidationController;
 use App\Modules\Documents\Http\Controllers\DocumentFileController;
 use App\Modules\Documents\Http\Controllers\InvoiceController;
 use App\Modules\Documents\Http\Controllers\ValidationController;
@@ -23,6 +26,14 @@ Route::prefix('api/v1')->middleware(['api', 'api.key', 'throttle:public-api'])->
 
 // Dashboard
 Route::prefix('app')->middleware(['api', 'auth:sanctum', 'tenant.session', 'mfa.privileged'])->group(function () {
+    Route::get('dashboard/summary', DashboardSummaryController::class);
     Route::get('documents', [DashboardDocumentController::class, 'index']);
     Route::get('documents/{id}', [DashboardDocumentController::class, 'show'])->whereUuid('id');
+    Route::get('documents/{id}/timeline', [DashboardDocumentController::class, 'timeline'])->whereUuid('id');
+
+    Route::middleware('can:documents.view')->group(function () {
+        Route::get('documents/{id}/validation', [DashboardValidationController::class, 'show'])->whereUuid('id');
+        Route::get('documents/{id}/qr.svg', [DashboardDocumentFileController::class, 'qrSvg'])->whereUuid('id');
+        Route::get('documents/{id}/xml', [DashboardDocumentFileController::class, 'xml'])->whereUuid('id');
+    });
 });

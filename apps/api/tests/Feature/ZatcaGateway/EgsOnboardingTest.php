@@ -218,6 +218,28 @@ class EgsOnboardingTest extends TestCase
         $this->wizard()->getJson('/app/egs-units')->assertJsonPath('data.0.certificate.expires_soon', true);
     }
 
+    #[Test]
+    public function an_unfinished_onboarding_can_be_resumed_from_the_unit_list(): void
+    {
+        $session = $this->start()->assertCreated()->json('data');
+
+        $this->wizard()->getJson('/app/egs-units')
+            ->assertJsonPath('data.0.status', 'onboarding')
+            ->assertJsonPath('data.0.onboarding_session_id', $session['id']);
+
+        $this->onboardSession($session['id']);
+        $this->wizard()->getJson('/app/egs-units')
+            ->assertJsonPath('data.0.status', 'active')
+            ->assertJsonPath('data.0.onboarding_session_id', null);
+    }
+
+    private function onboardSession(string $id): void
+    {
+        $this->wizard()->postJson("/app/onboarding/{$id}/compliance-csid", ['otp' => self::OTP])->assertOk();
+        $this->wizard()->postJson("/app/onboarding/{$id}/compliance-checks")->assertOk();
+        $this->wizard()->postJson("/app/onboarding/{$id}/production-csid")->assertOk();
+    }
+
     private function onboard(): string
     {
         $session = $this->start()->json('data');

@@ -19,8 +19,9 @@ final class ErrorCatalog
     /**
      * @return array{verified: bool, label: ?string, title: string, cause: ?string, fix: ?string, reference: ?string}|null
      */
-    public function explain(string $source, ?string $code, string $locale = 'en'): ?array
+    public function explain(string $source, ?string $code, ?string $locale = null): ?array
     {
+        $locale ??= app()->getLocale();
         if ($code === null || $code === '') {
             return null;
         }

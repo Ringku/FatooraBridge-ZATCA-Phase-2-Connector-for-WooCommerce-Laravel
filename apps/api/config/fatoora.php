@@ -25,6 +25,9 @@ return [
         'ttl_hours' => (int) env('FATOORA_IDEMPOTENCY_TTL_HOURS', 24),
     ],
 
+    // Calendar days on the dashboard (this month, 30-day volume) follow the merchant's local day.
+    'display_timezone' => env('FATOORA_DISPLAY_TIMEZONE', 'Asia/Riyadh'),
+
     /*
     | Calculation policy. Verified against XML Implementation Standard v1.2 (2023-05-19) §10:
     | half-up rounding, document totals at two decimals, and VAT category amounts rounded on

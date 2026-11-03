@@ -4,6 +4,7 @@ use App\Modules\Identity\Http\Middleware\RequireMfaForPrivilegedRoles;
 use App\Modules\Integrations\Http\Middleware\AuthenticateApiKey;
 use App\Modules\Integrations\Http\Middleware\EnforceIdempotency;
 use App\Modules\Integrations\Http\Middleware\RequireApiScope;
+use App\Modules\Platform\Http\Middleware\ApplyRequestLocale;
 use App\Modules\Platform\Http\Middleware\AssignRequestId;
 use App\Modules\Tenancy\Http\Middleware\ApplyDatabaseSessionContext;
 use App\Modules\Tenancy\Http\Middleware\ResolveSessionTenant;
@@ -22,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([__DIR__.'/../app/Modules/ZatcaGateway/Console'])
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend([AssignRequestId::class, ApplyDatabaseSessionContext::class]);
+        $middleware->prepend([AssignRequestId::class, ApplyDatabaseSessionContext::class, ApplyRequestLocale::class]);
 
         // Dashboard SPA authenticates with Sanctum's cookie session on the 'api' group.
         $middleware->statefulApi();

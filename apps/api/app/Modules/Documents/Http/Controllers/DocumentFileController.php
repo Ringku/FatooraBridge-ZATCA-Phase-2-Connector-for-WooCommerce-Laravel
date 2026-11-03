@@ -21,6 +21,9 @@ use Illuminate\Http\Response;
  */
 class DocumentFileController extends Controller
 {
+    /** The public API serves invoices here; the dashboard subclass serves every document type. */
+    protected ?DocumentType $documentType = DocumentType::Invoice;
+
     public function qr(string $id): JsonResponse
     {
         $document = $this->signed($id);
@@ -73,7 +76,9 @@ class DocumentFileController extends Controller
 
     private function signed(string $id): Document
     {
-        $document = Document::query()->where('document_type', DocumentType::Invoice)->findOrFail($id);
+        $document = Document::query()
+            ->when($this->documentType, fn ($q, DocumentType $type) => $q->where('document_type', $type))
+            ->findOrFail($id);
         if ($document->qr_tlv_base64 === null) {
             throw new ApiException('DOCUMENT_NOT_SIGNED', 'The document has not been signed yet.', 409);
         }

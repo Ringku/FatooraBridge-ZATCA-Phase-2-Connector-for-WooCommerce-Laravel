@@ -16,6 +16,8 @@ class Organization extends Model
     protected $fillable = [
         'type', 'legal_name', 'legal_name_ar', 'vat_number', 'commercial_registration',
         'status', 'default_locale', 'data_region',
+        'street', 'building_number', 'additional_number', 'district', 'city', 'postal_code',
+        'country_code', 'country_subentity',
     ];
 
     protected function casts(): array

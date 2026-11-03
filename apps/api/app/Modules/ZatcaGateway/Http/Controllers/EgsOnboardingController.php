@@ -40,6 +40,10 @@ class EgsOnboardingController extends Controller
                 'branch_name' => $egs->branch_name,
                 'last_icv' => (int) $egs->last_icv,
                 'activated_at' => $egs->activated_at,
+                // Lets the wizard resume an onboarding that was left half-way.
+                'onboarding_session_id' => $egs->status === 'onboarding'
+                    ? DB::table('onboarding_sessions')->where('egs_unit_id', $egs->id)->where('status', 'in_progress')->orderByDesc('created_at')->value('id')
+                    : null,
                 'certificate' => $certificate === null ? null : [
                     'serial' => $certificate->serial,
                     'not_after' => $certificate->not_after,

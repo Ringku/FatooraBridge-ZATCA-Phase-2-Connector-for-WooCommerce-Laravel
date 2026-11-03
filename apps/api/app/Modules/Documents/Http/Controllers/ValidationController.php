@@ -23,6 +23,9 @@ use Illuminate\Support\Facades\DB;
  */
 class ValidationController extends Controller
 {
+    /** The public API serves invoices here; the dashboard subclass serves every document type. */
+    protected ?DocumentType $documentType = DocumentType::Invoice;
+
     /** POST /api/v1/validate: same body as POST /api/v1/invoices; ?sdk=1 adds the official SDK. */
     public function validateDraft(CreateInvoiceRequest $request, CreateDocument $create, ValidationPipeline $pipeline): JsonResponse
     {
@@ -50,7 +53,9 @@ class ValidationController extends Controller
     /** GET /api/v1/invoices/{id}/validation: the latest stored result of each layer. */
     public function show(string $id): JsonResponse
     {
-        $document = Document::query()->where('document_type', DocumentType::Invoice)->findOrFail($id);
+        $document = Document::query()
+            ->when($this->documentType, fn ($q, DocumentType $type) => $q->where('document_type', $type))
+            ->findOrFail($id);
 
         $results = DB::table('validation_results')
             ->where('document_id', $document->id)
