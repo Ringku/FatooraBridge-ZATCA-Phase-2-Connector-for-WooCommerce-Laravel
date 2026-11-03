@@ -1,4 +1,5 @@
-import { createRootRoute, createRoute, createRouter, Navigate, Outlet, useRouterState } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, Outlet, useNavigate, useRouter } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { SessionProvider, useMe } from './auth/session'
 import { AppShell } from './components/shell/AppShell'
 import { Splash } from './components/shell/Splash'
@@ -21,11 +22,23 @@ const rootRoute = createRootRoute({
   notFoundComponent: NotFoundPage,
 })
 
+/**
+ * Redirects once per target. <Navigate> navigates again whenever its props object changes,
+ * which loops when the parent re-renders on router state.
+ */
+function Redirect({ to, redirect }: { to: '/' | '/sign-in'; redirect?: string }) {
+  const navigate = useNavigate()
+  useEffect(() => {
+    void navigate(to === '/sign-in' ? { to, search: redirect ? { redirect } : {}, replace: true } : { to, replace: true })
+  }, [navigate, to, redirect])
+  return <Splash />
+}
+
 /** Only signed-out visitors see the auth pages. */
 function GuestOnly({ children }: { children: React.ReactNode }) {
   const me = useMe()
   if (me.isPending) return <Splash />
-  if (me.data) return <Navigate to="/" replace />
+  if (me.data) return <Redirect to="/" />
   return <>{children}</>
 }
 
@@ -52,7 +65,9 @@ const registerRoute = createRoute({
 
 function AuthGate() {
   const me = useMe()
-  const location = useRouterState({ select: (s) => s.location })
+  const router = useRouter()
+  // Where the visitor was headed, captured once; not subscribed, so navigating away does not re-render this.
+  const [requested] = useState(() => router.latestLocation.href)
 
   if (me.isPending) return <Splash />
   if (me.isError)
@@ -61,10 +76,7 @@ function AuthGate() {
         <ErrorNotice error={me.error} onRetry={() => void me.refetch()} />
       </div>
     )
-  if (!me.data) {
-    const redirect = location.href !== '/' ? location.href : undefined
-    return <Navigate to="/sign-in" search={redirect ? { redirect } : {}} replace />
-  }
+  if (!me.data) return <Redirect to="/sign-in" redirect={requested !== '/' ? requested : undefined} />
   return (
     <SessionProvider user={me.data}>
       <AppShell />

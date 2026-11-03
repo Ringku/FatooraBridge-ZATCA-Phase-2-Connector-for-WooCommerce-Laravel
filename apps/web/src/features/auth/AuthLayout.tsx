@@ -54,7 +54,7 @@ export function AuthLayout({ title, lead, children, footer }: { title: string; l
         <p className="text-2xs text-ink-3">{t('app.disclaimer')}</p>
       </div>
 
-      <aside className="relative hidden overflow-hidden bg-brand-900 text-white lg:flex lg:flex-col lg:justify-end lg:gap-16 lg:p-12">
+      <aside className="relative hidden overflow-hidden bg-brand-900 text-white lg:block lg:p-12 lg:pt-[18vh]">
         <div className="pointer-events-none absolute inset-0 text-white/[0.07]">
           <KhatamPattern />
         </div>
@@ -72,9 +72,8 @@ export function AuthLayout({ title, lead, children, footer }: { title: string; l
               </li>
             ))}
           </ul>
+          <p className="mt-10 border-t border-white/10 pt-6 text-[0.8125rem] text-white/55">{t('auth.asideFooter')}</p>
         </div>
-
-        <p className="relative text-[0.8125rem] text-white/50">{t('auth.asideFooter')}</p>
       </aside>
     </div>
   )

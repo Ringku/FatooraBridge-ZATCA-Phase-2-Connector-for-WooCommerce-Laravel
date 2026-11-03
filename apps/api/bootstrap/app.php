@@ -12,6 +12,7 @@ use App\Support\Http\RenderApiExceptions;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 
@@ -27,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Dashboard SPA authenticates with Sanctum's cookie session on the 'api' group.
         $middleware->statefulApi();
+
+        // API callers get the 401 envelope, never a redirect (there is no server-side login page).
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*', 'app/*') ? null : '/sign-in');
 
         $middleware->alias([
             'tenant.session' => ResolveSessionTenant::class,

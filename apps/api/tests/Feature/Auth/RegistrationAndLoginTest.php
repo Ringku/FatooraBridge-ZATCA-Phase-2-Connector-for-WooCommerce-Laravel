@@ -113,4 +113,12 @@ class RegistrationAndLoginTest extends TestCase
             ->assertStatus(401)
             ->assertJsonPath('error.code', 'UNAUTHENTICATED');
     }
+
+    #[Test]
+    public function unauthenticated_requests_without_a_json_accept_header_still_get_the_401_envelope(): void
+    {
+        $this->spa()->get('/app/auth/me')
+            ->assertStatus(401)
+            ->assertJsonPath('error.code', 'UNAUTHENTICATED');
+    }
 }

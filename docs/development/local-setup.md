@@ -76,6 +76,8 @@ The dashboard (`apps/web`) is a React SPA that talks to the API on the same orig
 
 `php artisan serve` on Windows handles one request at a time, so pages can load slowly while several requests queue up. This is a development-server limitation; production runs nginx + PHP-FPM.
 
+Enable OPcache in `php.ini` (`zend_extension=opcache`, `opcache.enable=1`, `opcache.revalidate_freq=0`). Without it every request recompiles the framework and takes about 2 s; with it about 60 ms. Leave `opcache.enable_cli` off so tests and artisan commands are unaffected.
+
 Frontend checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
 ## Tests
