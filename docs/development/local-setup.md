@@ -55,6 +55,29 @@ Migrations must run on the owner connection:
 /c/Users/User/devtools/php84/php.exe artisan migrate --database=pgsql_owner
 ```
 
+## Running the dashboard locally
+
+The dashboard (`apps/web`) is a React SPA that talks to the API on the same origin through the Vite proxy, so Sanctum's cookie session and CSRF behave as in production.
+
+1. API (any free port; `8000` is the default the proxy expects):
+   ```bash
+   /c/Users/User/devtools/php84/php.exe artisan serve --host=127.0.0.1 --port=8000
+   ```
+2. Queue worker. Jobs run on named queues, so list them all:
+   ```bash
+   /c/Users/User/devtools/php84/php.exe artisan queue:work --queue=validation,signing,submission,default
+   ```
+3. Dashboard:
+   ```bash
+   cd apps/web && npm install && npm run dev        # http://localhost:5173
+   # API on another port: FATOORA_API_URL=http://127.0.0.1:8010 npm run dev
+   ```
+4. `SANCTUM_STATEFUL_DOMAINS` in `apps/api/.env` must include `localhost:5173` (see `.env.example`).
+
+`php artisan serve` on Windows handles one request at a time, so pages can load slowly while several requests queue up. This is a development-server limitation; production runs nginx + PHP-FPM.
+
+Frontend checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
 ## Tests
 
 ```bash

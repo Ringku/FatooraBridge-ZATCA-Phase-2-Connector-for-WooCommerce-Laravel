@@ -1,0 +1,137 @@
+@import 'tailwindcss';
+
+@import '@fontsource/ibm-plex-sans-arabic/300.css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* Saudi Riyal sign (U+20C1, legacy U+E900), OFL-1.1. Only these code points use this face. */
+@font-face {
+  font-family: 'Riyal';
+  src: url('@emran-alhaddad/saudi-riyal-font/fonts/regular/saudi_riyal.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: block;
+  unicode-range: U+20C1, U+E900;
+}
+@font-face {
+  font-family: 'Riyal';
+  src: url('@emran-alhaddad/saudi-riyal-font/fonts/bold/saudi_riyal.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: block;
+  unicode-range: U+20C1, U+E900;
+}
+
+/*
+ * Design tokens. Warm sand neutrals with a deep palm-green brand and a restrained gold accent.
+ * Tenant white-labelling later overrides only the --brand-* values at runtime.
+ */
+@theme {
+  --font-sans: 'Riyal', 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-latin: 'Riyal', 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-brand-950: #072a21;
+  --color-brand-900: #0b3b2e;
+  --color-brand-800: #0e4a39;
+  --color-brand-700: #11543f;
+  --color-brand-600: #176b50;
+  --color-brand-500: #1f8562;
+  --color-brand-200: #bfdccd;
+  --color-brand-100: #e1efe7;
+  --color-brand-50: #f0f7f3;
+
+  --color-gold-700: #8a6420;
+  --color-gold-600: #a87a2a;
+  --color-gold-200: #ead7b0;
+  --color-gold-100: #f5ead3;
+  --color-gold-50: #fbf6eb;
+
+  --color-canvas: #f5f4ef;
+  --color-surface: #ffffff;
+  --color-sunken: #faf9f5;
+  --color-line: #e5e2d9;
+  --color-line-strong: #d2cdc0;
+  --color-ink: #1a1f1c;
+  --color-ink-2: #4b524d;
+  --color-ink-3: #767c77;
+  --color-ink-4: #a1a59f;
+
+  --color-ok: #1d7347;
+  --color-ok-soft: #e4f2e9;
+  --color-warn: #a96612;
+  --color-warn-soft: #fbf0dc;
+  --color-bad: #b02a1d;
+  --color-bad-soft: #fbe9e6;
+  --color-info: #1f5a8a;
+  --color-info-soft: #e5eef6;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --shadow-card: 0 1px 0 rgb(26 31 28 / 0.04);
+  --shadow-pop: 0 8px 24px -8px rgb(26 31 28 / 0.18), 0 2px 6px -2px rgb(26 31 28 / 0.08);
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  html[lang='en'] {
+    font-family: var(--font-latin);
+  }
+  body {
+    min-height: 100vh;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  html[lang='en'] body {
+    line-height: 1.5;
+  }
+  /* Amounts, counts, dates and identifiers line up in columns. */
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+  }
+  ::selection {
+    background: var(--color-brand-100);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  /* Directional icons follow the reading direction. */
+  [dir='rtl'] .flip-rtl {
+    transform: scaleX(-1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
