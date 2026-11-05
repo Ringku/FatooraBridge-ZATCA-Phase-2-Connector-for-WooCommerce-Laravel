@@ -21,6 +21,21 @@ Route::prefix('api/v1')->middleware(['api', 'api.key', 'throttle:public-api'])->
     Route::get('invoices/{id}/xml', [DocumentFileController::class, 'xml'])->whereUuid('id')->middleware('api.scope:invoices:read');
     Route::get('invoices/{id}/pdf', [DocumentFileController::class, 'pdf'])->whereUuid('id')->middleware('api.scope:invoices:read');
 
+    // Credit and debit notes: same endpoints as invoices under their own path and scopes.
+    foreach (['credit-notes' => ['credit_note', 'credit_notes'], 'debit-notes' => ['debit_note', 'debit_notes']] as $path => [$type, $scope]) {
+        Route::prefix($path)->group(function () use ($type, $scope) {
+            Route::post('/', [InvoiceController::class, 'storeNote'])->defaults('document_type', $type)->middleware(["api.scope:{$scope}:write", 'idempotent']);
+            Route::get('/', [InvoiceController::class, 'index'])->defaults('document_type', $type)->middleware("api.scope:{$scope}:read");
+            Route::get('{id}', [InvoiceController::class, 'show'])->defaults('document_type', $type)->whereUuid('id')->middleware("api.scope:{$scope}:read");
+            Route::get('{id}/timeline', [InvoiceController::class, 'timeline'])->defaults('document_type', $type)->whereUuid('id')->middleware("api.scope:{$scope}:read");
+            Route::get('{id}/validation', [ValidationController::class, 'show'])->defaults('document_type', $type)->whereUuid('id')->middleware("api.scope:{$scope}:read");
+            Route::get('{id}/qr', [DocumentFileController::class, 'qr'])->defaults('document_type', $type)->whereUuid('id')->middleware("api.scope:{$scope}:read");
+            Route::get('{id}/qr.svg', [DocumentFileController::class, 'qrSvg'])->defaults('document_type', $type)->whereUuid('id')->middleware("api.scope:{$scope}:read");
+            Route::get('{id}/xml', [DocumentFileController::class, 'xml'])->defaults('document_type', $type)->whereUuid('id')->middleware("api.scope:{$scope}:read");
+            Route::get('{id}/pdf', [DocumentFileController::class, 'pdf'])->defaults('document_type', $type)->whereUuid('id')->middleware("api.scope:{$scope}:read");
+        });
+    }
+
     // Dry run: nothing is stored or sent. Stricter limit because the SDK run is expensive.
     Route::post('validate', [ValidationController::class, 'validateDraft'])->middleware(['api.scope:validate', 'throttle:validate']);
 });

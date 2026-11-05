@@ -9,6 +9,13 @@ Route::prefix('api/v1')->middleware(['api', 'api.key', 'throttle:public-api'])->
     Route::get('invoices/{id}/submission', [SubmissionController::class, 'show'])->whereUuid('id')->middleware('api.scope:invoices:read');
     Route::post('invoices/{id}/submit', [SubmissionController::class, 'submit'])->whereUuid('id')->middleware('api.scope:invoices:submit');
     Route::post('invoices/{id}/retry', [SubmissionController::class, 'retry'])->whereUuid('id')->middleware('api.scope:invoices:submit');
+
+    // Notes are submitted with the same scope as invoices; reading follows the note's own scope.
+    foreach (['credit-notes' => ['credit_note', 'credit_notes'], 'debit-notes' => ['debit_note', 'debit_notes']] as $path => [$type, $scope]) {
+        Route::get("{$path}/{id}/submission", [SubmissionController::class, 'show'])->defaults('document_type', $type)->whereUuid('id')->middleware("api.scope:{$scope}:read");
+        Route::post("{$path}/{id}/submit", [SubmissionController::class, 'submit'])->defaults('document_type', $type)->whereUuid('id')->middleware('api.scope:invoices:submit');
+        Route::post("{$path}/{id}/retry", [SubmissionController::class, 'retry'])->defaults('document_type', $type)->whereUuid('id')->middleware('api.scope:invoices:submit');
+    }
 });
 
 // Dashboard

@@ -116,8 +116,11 @@ class SubmissionController extends Controller
         ];
     }
 
+    /** Public API: the document type of the route (/invoices, /credit-notes, /debit-notes). */
     private function invoice(string $id): Document
     {
-        return Document::query()->where('document_type', DocumentType::Invoice)->findOrFail($id);
+        $type = request()->route()?->defaults['document_type'] ?? DocumentType::Invoice->value;
+
+        return Document::query()->where('document_type', $type)->findOrFail($id);
     }
 }

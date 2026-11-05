@@ -4,7 +4,9 @@ namespace App\Modules\Documents\Application\Actions;
 
 use App\Modules\Catalog\Contracts\CustomerDirectory;
 use App\Modules\Catalog\Contracts\TaxCategoryRegistry;
+use App\Modules\ComplianceEngine\Contracts\Canonical\BillingReference;
 use App\Modules\ComplianceEngine\Contracts\Canonical\CanonicalDocument;
+use App\Modules\ComplianceEngine\Contracts\Canonical\DocumentType;
 use App\Modules\ComplianceEngine\Contracts\Canonical\InvoiceKind;
 use App\Modules\ComplianceEngine\Contracts\Canonical\Party;
 use App\Modules\ComplianceEngine\Contracts\Canonical\TaxSubtotal;
@@ -23,6 +25,7 @@ use App\Modules\Platform\Contracts\AuditLogger;
 use App\Modules\Tenancy\Contracts\OrganizationProfiles;
 use App\Modules\Tenancy\Contracts\TenantContext;
 use App\Support\Http\ApiException;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -96,6 +99,12 @@ final class CreateDocument
             totals: $result->totals,
             environment: $data->environment,
             supplyDate: $data->supplyDate,
+            billingReferences: array_map(fn (array $reference) => new BillingReference(
+                number: $reference['number'],
+                issueDate: $reference['issue_date'],
+                reason: $reference['reason'],
+                reasonCode: $reference['reason_code'],
+            ), $data->billingReferences),
             exchangeRate: $data->exchangeRate,
             payment: $data->payment,
         );
@@ -135,6 +144,10 @@ final class CreateDocument
             $result = $this->calculator->calculate($lines, $data->allowanceCharges, $policy, $data->prepaid);
         } catch (CalculationFailed $e) {
             array_push($errors, ...array_map(fn ($error) => [...$error, 'severity' => 'error', 'source' => 'internal'], $e->errors));
+        }
+
+        if (isset($result) && $data->type === DocumentType::CreditNote) {
+            array_push($errors, ...$this->checkCreditedAmount($data, $result));
         }
 
         if ($errors !== []) {
@@ -218,6 +231,17 @@ final class CreateDocument
             ]);
         }
 
+        foreach ($data->billingReferences as $reference) {
+            $document->references()->create([
+                'organization_id' => $organizationId,
+                'referenced_document_id' => $reference['referenced_document_id'],
+                'referenced_number' => $reference['number'],
+                'referenced_issue_date' => $reference['issue_date'],
+                'reason' => $reference['reason'],
+                'reason_code' => $reference['reason_code'],
+            ]);
+        }
+
         $this->timeline->record($document, 'created', null, DocumentStatus::Queued->value, [
             'source' => $data->source,
             'environment' => $data->environment,
@@ -232,6 +256,35 @@ final class CreateDocument
         ]);
 
         return $document;
+    }
+
+    /**
+     * Credit notes on an invoice issued here may not credit more than the invoice total,
+     * counting every earlier credit note that was not rejected, cancelled or invalid.
+     *
+     * @return list<array<string, string>>
+     */
+    private function checkCreditedAmount(CreateDocumentData $data, CalculationResult $result): array
+    {
+        $originalId = $data->billingReferences[0]['referenced_document_id'] ?? null;
+        if ($originalId === null) {
+            return [];
+        }
+
+        $original = (string) Document::query()->whereKey($originalId)->value('total_incl_vat');
+        $credited = (string) DB::table('document_references')
+            ->join('documents', 'documents.id', '=', 'document_references.document_id')
+            ->where('document_references.referenced_document_id', $originalId)
+            ->where('documents.document_type', DocumentType::CreditNote->value)
+            ->whereNotIn('documents.status', [DocumentStatus::Rejected->value, DocumentStatus::Cancelled->value, DocumentStatus::ValidationFailed->value])
+            ->sum('documents.total_incl_vat');
+
+        $available = BigDecimal::of($original === '' ? '0' : $original)->minus($credited === '' ? '0' : $credited);
+        if ($result->totals->taxInclusive->isGreaterThan($available)) {
+            return [$this->error('CREDIT_EXCEEDS_INVOICE', 'lines', "The credit note total ({$result->totals->taxInclusive}) is more than the amount still open on the original invoice ({$available->toScale(2)}).", 'Credit at most the open amount, or check earlier credit notes on this invoice.')];
+        }
+
+        return [];
     }
 
     /** @return list<array<string, string>> */

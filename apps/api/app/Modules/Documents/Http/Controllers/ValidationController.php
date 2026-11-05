@@ -13,6 +13,7 @@ use App\Modules\ComplianceEngine\Contracts\Validation\ValidationReport;
 use App\Modules\ComplianceEngine\Validation\IssueLocalizer;
 use App\Modules\Documents\Application\Actions\CreateDocument;
 use App\Modules\Documents\Domain\Models\Document;
+use App\Modules\Documents\Http\Controllers\Concerns\ScopedToDocumentType;
 use App\Modules\Documents\Http\Requests\CreateInvoiceRequest;
 use App\Support\Http\ApiException;
 use App\Support\Http\ApiResponse;
@@ -24,6 +25,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ValidationController extends Controller
 {
+    use ScopedToDocumentType;
+
     /** The public API serves invoices here; the dashboard subclass serves every document type. */
     protected ?DocumentType $documentType = DocumentType::Invoice;
 
@@ -55,7 +58,7 @@ class ValidationController extends Controller
     public function show(string $id, IssueLocalizer $localizer): JsonResponse
     {
         $document = Document::query()
-            ->when($this->documentType, fn ($q, DocumentType $type) => $q->where('document_type', $type))
+            ->when($this->scopedType(), fn ($q, DocumentType $type) => $q->where('document_type', $type))
             ->findOrFail($id);
 
         $results = DB::table('validation_results')

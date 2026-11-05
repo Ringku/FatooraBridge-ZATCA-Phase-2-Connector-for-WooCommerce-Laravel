@@ -5,6 +5,7 @@ namespace App\Modules\Documents\Http\Resources;
 use App\Modules\Documents\Domain\Models\Document;
 use App\Modules\Documents\Domain\Models\DocumentAllowanceCharge;
 use App\Modules\Documents\Domain\Models\DocumentLine;
+use App\Modules\Documents\Domain\Models\DocumentReference;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -73,6 +74,13 @@ class DocumentResource extends JsonResource
                 'vat_amount' => $item->vat_amount,
                 'reason' => $item->reason,
                 'reason_code' => $item->reason_code,
+            ])->all()),
+            'billing_references' => $this->whenLoaded('references', fn () => $this->references->map(fn (DocumentReference $reference) => [
+                'invoice_id' => $reference->referenced_document_id,
+                'number' => $reference->referenced_number,
+                'issue_date' => $reference->referenced_issue_date?->format('Y-m-d'),
+                'reason' => $reference->reason,
+                'reason_code' => $reference->reason_code,
             ])->all()),
             'external_ref' => $this->external_ref,
             'source' => $this->source,

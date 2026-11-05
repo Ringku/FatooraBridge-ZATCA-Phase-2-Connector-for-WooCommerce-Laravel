@@ -28,9 +28,9 @@ API key prefix encodes environment: a `fb_test_` key can only reach sandbox/simu
 | `GET /api/v1/invoices/{id}/qr` | `invoices:read` | `{qr, profile, tags}` once signed (409 `DOCUMENT_NOT_SIGNED` before) |
 | `GET /api/v1/invoices/{id}/qr.svg` | `invoices:read` | QR image (SVG) |
 | `GET /api/v1/invoices/{id}/timeline` | `invoices:read` | Ordered technical events |
-| `POST /api/v1/credit-notes` | `credit_notes:write` | Requires reference to original invoice + reason |
-| `GET /api/v1/credit-notes[/{id}]` | `credit_notes:read` | |
-| `POST /api/v1/debit-notes` · `GET …` | `debit_notes:*` | |
+| `POST /api/v1/credit-notes` | `credit_notes:write` | Invoice body + `reason` (+ optional `reason_code`) + `original_invoice_id` (an invoice issued here: its number, issue date and kind are used, and its buyer when the note names none) or `original_invoice: {number, issue_date}` (issued elsewhere; `kind` then required). Credit notes on an invoice issued here may not exceed its open amount (`CREDIT_EXCEEDS_INVOICE`). Errors: `ORIGINAL_INVOICE_NOT_FOUND` (other organization/environment too), `ORIGINAL_INVOICE_NOT_ISSUED` (not signed), `ORIGINAL_INVOICE_KIND_MISMATCH` |
+| `GET /api/v1/credit-notes[/{id}]`, `…/{id}/timeline|validation|qr|qr.svg|xml|pdf|submission`, `POST …/{id}/submit|retry` | `credit_notes:read` (`invoices:submit` for submit/retry) | Same as the invoice endpoints; responses add `billing_references` |
+| `POST /api/v1/debit-notes` and the same read endpoints | `debit_notes:*` | As credit notes, without the amount cap |
 | `POST /api/v1/validate` | `validate` | Dry-run full local validation, no persistence, no ZATCA call |
 | `CRUD /api/v1/customers` | `customers:*` | |
 | `CRUD /api/v1/products` | `products:*` | |

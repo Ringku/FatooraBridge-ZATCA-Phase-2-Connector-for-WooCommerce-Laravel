@@ -18,6 +18,7 @@ final readonly class CreateDocumentData
      * @param  list<AllowanceChargeInput>  $allowanceCharges
      * @param  array<string, mixed>|null  $payment
      * @param  array<string, mixed>|null  $metadata
+     * @param  list<array{referenced_document_id: ?string, number: string, issue_date: ?string, reason: ?string, reason_code: ?string}>  $billingReferences  the invoice a credit or debit note corrects
      */
     public function __construct(
         public DocumentType $type,
@@ -40,5 +41,6 @@ final readonly class CreateDocumentData
         public bool $autoSubmit = true,
         public ?array $metadata = null,
         public ?string $createdBy = null,
+        public array $billingReferences = [],
     ) {}
 }

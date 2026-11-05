@@ -9,6 +9,7 @@ use App\Modules\ComplianceEngine\Contracts\Xml\XmlEngine;
 use App\Modules\ComplianceEngine\Qr\Tlv;
 use App\Modules\Documents\Domain\Models\Document;
 use App\Modules\Documents\Domain\Services\CanonicalDocumentFactory;
+use App\Modules\Documents\Http\Controllers\Concerns\ScopedToDocumentType;
 use App\Modules\Documents\Infrastructure\ArtifactStore;
 use App\Modules\Documents\Pdf\InvoicePdf;
 use App\Modules\Documents\Pdf\PdfRenderingFailed;
@@ -23,6 +24,8 @@ use Illuminate\Http\Response;
  */
 class DocumentFileController extends Controller
 {
+    use ScopedToDocumentType;
+
     /** The public API serves invoices here; the dashboard subclass serves every document type. */
     protected ?DocumentType $documentType = DocumentType::Invoice;
 
@@ -99,7 +102,7 @@ class DocumentFileController extends Controller
     private function signed(string $id): Document
     {
         $document = Document::query()
-            ->when($this->documentType, fn ($q, DocumentType $type) => $q->where('document_type', $type))
+            ->when($this->scopedType(), fn ($q, DocumentType $type) => $q->where('document_type', $type))
             ->findOrFail($id);
         if ($document->qr_tlv_base64 === null) {
             throw new ApiException('DOCUMENT_NOT_SIGNED', 'The document has not been signed yet.', 409);
