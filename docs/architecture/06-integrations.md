@@ -97,3 +97,6 @@ flowchart LR
 - Test mode: `fb_test_` keys + `Fatoora::fake()` with assertion helpers (`assertInvoiceCreated`).
 - Compatibility matrix tested in CI: supported Laravel majors × PHP versions (exact matrix fixed at Phase 13).
 - Contract tests generated from `openapi.yaml` so SDK and server can't drift.
+
+### Implementation status
+Built in `packages/php-sdk` and `packages/laravel-sdk` (see their READMEs). Differences from the plan above: the transport middleware stack is a single retry loop in `Client`; the test fake is `Fatoora::fake()` with `assertInvoiceCreated` / `assertCreditNoteCreated` / `assertNothingCreated` on a `FakeTransport`; `Fatoora::webhooks()->verify()`, the webhook route and the `InvoiceCleared…` events are not built because the API does not send webhooks yet; contract tests run against a real API (`tests/Contract`) until an OpenAPI file exists. Customers, products and usage resources are not in the SDK because the API has no such public endpoints yet.

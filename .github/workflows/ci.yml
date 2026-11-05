@@ -94,6 +94,50 @@ jobs:
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: vendor/bin/phpunit --testsuite unit
 
+  php-sdk:
+    name: PHP SDK (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    defaults:
+      run:
+        working-directory: packages/php-sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl
+          coverage: none
+      - run: composer update --no-interaction --no-progress --prefer-dist
+      - run: vendor/bin/phpunit --testsuite unit
+
+  laravel-sdk:
+    name: Laravel SDK (Laravel ${{ matrix.laravel }}, PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { laravel: '11', php: '8.2', testbench: '^9.0' }
+          - { laravel: '12', php: '8.3', testbench: '^10.0' }
+          - { laravel: '13', php: '8.4', testbench: '^11.0' }
+    defaults:
+      run:
+        working-directory: packages/laravel-sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Install for Laravel ${{ matrix.laravel }}
+        run: |
+          composer require --no-update "illuminate/support:^${{ matrix.laravel }}.0" "illuminate/console:^${{ matrix.laravel }}.0"
+          composer require --no-update --dev "orchestra/testbench:${{ matrix.testbench }}"
+          composer update --no-interaction --no-progress --prefer-dist
+      - run: vendor/bin/phpunit
+
   woocommerce-php81:
     name: WooCommerce plugin syntax (PHP 8.1, the minimum)
     runs-on: ubuntu-latest

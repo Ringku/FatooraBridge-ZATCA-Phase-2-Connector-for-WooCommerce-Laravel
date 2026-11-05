@@ -1,0 +1,58 @@
+{
+    "name": "fatoorabridge/laravel",
+    "description": "Laravel integration for the FatooraBridge API: ZATCA e-invoices, credit and debit notes, with a facade, config and test fake.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "zatca", "fatoora", "e-invoicing", "saudi-arabia", "vat"],
+    "require": {
+        "php": "^8.2",
+        "fatoorabridge/php-sdk": "^0.1",
+        "guzzlehttp/guzzle": "^7.8",
+        "illuminate/console": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5"
+    },
+    "suggest": {
+        "phpunit/phpunit": "Needed for the assertions of Fatoora::fake()."
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../php-sdk",
+            "options": {
+                "symlink": false
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "FatooraBridge\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FatooraBridge\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "FatooraBridge\\Laravel\\FatooraBridgeServiceProvider"
+            ],
+            "aliases": {
+                "Fatoora": "FatooraBridge\\Laravel\\Facades\\Fatoora"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
