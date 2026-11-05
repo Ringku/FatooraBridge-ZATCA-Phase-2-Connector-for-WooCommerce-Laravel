@@ -23,5 +23,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Browser tests run with Playwright (npm run e2e).
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 })

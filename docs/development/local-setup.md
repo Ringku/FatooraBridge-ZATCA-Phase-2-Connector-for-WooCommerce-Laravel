@@ -130,3 +130,27 @@ keep both outside the repository, then run the generated documents through the Z
 
 It uses only the `zatca-developer-portal` profile and the sandbox OTP, and writes a JSON report
 (no secrets) to `storage/app/private/sandbox-runs`.
+
+## Invoice PDF
+
+PDFs are rendered by headless Chromium from an HTML template (`resources/views/pdf/invoice.blade.php`, fonts embedded from `resources/fonts`, OFL-1.1).
+
+| Driver | Use | Settings |
+|--------|-----|----------|
+| `gotenberg` (default) | Production and Docker setups | `FATOORA_GOTENBERG_URL` (compose service `gotenberg`, port 3001) |
+| `chrome` | Development machines without Docker | `FATOORA_CHROME_BINARY`, e.g. `C:/Program Files/Google/Chrome/Application/chrome.exe` |
+
+`FATOORA_PDF_DRIVER` selects the driver. The test `InvoicePdfTest::chrome_renders_the_invoice_page_into_a_pdf` renders a real PDF when `FATOORA_CHROME_BINARY` is set; `FATOORA_PDF_PREVIEW=<path>` saves it for a visual check.
+
+## Browser tests (Playwright)
+
+```bash
+cd apps/web
+npm run build
+FATOORA_API_URL=http://127.0.0.1:8000 npx vite preview --port 4173   # dashboard on the production build
+# API and a queue worker must be running (see above)
+E2E_BASE_URL=http://localhost:4173 E2E_CHROME_CHANNEL=chrome npm run e2e
+```
+
+`E2E_CHROME_CHANNEL=chrome` uses the installed Google Chrome; without it run `npx playwright install chromium` once. In CI (`E2E_START_SERVERS=1`) Playwright starts the API and the preview server itself, with `QUEUE_CONNECTION=sync`.
+

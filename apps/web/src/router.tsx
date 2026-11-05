@@ -1,21 +1,13 @@
-import { createRootRoute, createRoute, createRouter, Outlet, useNavigate, useRouter } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet, useNavigate, useRouter } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { SessionProvider, useMe } from './auth/session'
 import { AppShell } from './components/shell/AppShell'
 import { Splash } from './components/shell/Splash'
 import { ErrorNotice } from './components/ui/ErrorNotice'
 import { NotFoundPage } from './features/NotFoundPage'
-import { ApiKeysPage } from './features/developers/ApiKeysPage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { SignInPage } from './features/auth/SignInPage'
-import { BusinessProfilePage } from './features/business/BusinessProfilePage'
-import { DocumentDetailPage } from './features/documents/DocumentDetailPage'
-import { DocumentsPage, type DocumentsSearch } from './features/documents/DocumentsPage'
-import { EgsUnitsPage } from './features/egs/EgsUnitsPage'
-import { NewEgsUnitPage } from './features/egs/NewEgsUnitPage'
-import { OnboardingPage } from './features/egs/OnboardingPage'
-import { OverviewPage } from './features/overview/OverviewPage'
-import { SecurityPage } from './features/settings/SecurityPage'
+import type { DocumentsSearch } from './features/documents/DocumentsPage'
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -84,9 +76,10 @@ function AuthGate() {
   )
 }
 
+// Pages load on first visit; the shell, sign-in and registration ship in the main bundle.
 const appRoute = createRoute({ getParentRoute: () => rootRoute, id: 'app', component: AuthGate })
 
-const overviewRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: OverviewPage })
+const overviewRoute = createRoute({ getParentRoute: () => appRoute, path: '/', component: lazyRouteComponent(() => import('./features/overview/OverviewPage'), 'OverviewPage') })
 
 const documentsRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -95,16 +88,16 @@ const documentsRoute = createRoute({
     const pick = (key: string) => (typeof search[key] === 'string' && search[key] !== '' ? (search[key] as string) : undefined)
     return { type: pick('type'), status: pick('status'), kind: pick('kind'), number: pick('number'), from: pick('from'), to: pick('to') }
   },
-  component: DocumentsPage,
+  component: lazyRouteComponent(() => import('./features/documents/DocumentsPage'), 'DocumentsPage'),
 })
 
-export const documentRoute = createRoute({ getParentRoute: () => appRoute, path: '/documents/$id', component: DocumentDetailPage })
-const egsRoute = createRoute({ getParentRoute: () => appRoute, path: '/egs', component: EgsUnitsPage })
-const egsNewRoute = createRoute({ getParentRoute: () => appRoute, path: '/egs/new', component: NewEgsUnitPage })
-export const onboardingRoute = createRoute({ getParentRoute: () => appRoute, path: '/egs/onboarding/$sessionId', component: OnboardingPage })
-const businessRoute = createRoute({ getParentRoute: () => appRoute, path: '/business', component: BusinessProfilePage })
-const apiKeysRoute = createRoute({ getParentRoute: () => appRoute, path: '/developers/api-keys', component: ApiKeysPage })
-const securityRoute = createRoute({ getParentRoute: () => appRoute, path: '/settings/security', component: SecurityPage })
+export const documentRoute = createRoute({ getParentRoute: () => appRoute, path: '/documents/$id', component: lazyRouteComponent(() => import('./features/documents/DocumentDetailPage'), 'DocumentDetailPage') })
+const egsRoute = createRoute({ getParentRoute: () => appRoute, path: '/egs', component: lazyRouteComponent(() => import('./features/egs/EgsUnitsPage'), 'EgsUnitsPage') })
+const egsNewRoute = createRoute({ getParentRoute: () => appRoute, path: '/egs/new', component: lazyRouteComponent(() => import('./features/egs/NewEgsUnitPage'), 'NewEgsUnitPage') })
+export const onboardingRoute = createRoute({ getParentRoute: () => appRoute, path: '/egs/onboarding/$sessionId', component: lazyRouteComponent(() => import('./features/egs/OnboardingPage'), 'OnboardingPage') })
+const businessRoute = createRoute({ getParentRoute: () => appRoute, path: '/business', component: lazyRouteComponent(() => import('./features/business/BusinessProfilePage'), 'BusinessProfilePage') })
+const apiKeysRoute = createRoute({ getParentRoute: () => appRoute, path: '/developers/api-keys', component: lazyRouteComponent(() => import('./features/developers/ApiKeysPage'), 'ApiKeysPage') })
+const securityRoute = createRoute({ getParentRoute: () => appRoute, path: '/settings/security', component: lazyRouteComponent(() => import('./features/settings/SecurityPage'), 'SecurityPage') })
 
 const routeTree = rootRoute.addChildren([
   signInRoute,

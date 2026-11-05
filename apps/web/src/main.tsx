@@ -3,7 +3,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { DirectionProvider } from './components/shell/DirectionProvider'
-import './i18n'
+import i18n from './i18n'
 import { ApiError } from './lib/api'
 import { router } from './router'
 import './styles/app.css'
@@ -18,6 +18,9 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+// Validation texts and ZATCA explanations come translated from the server: refetch them.
+i18n.on('languageChanged', () => void queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'org' }))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
