@@ -75,6 +75,38 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  woocommerce:
+    name: WooCommerce plugin (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.4']
+    defaults:
+      run:
+        working-directory: packages/woocommerce-plugin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: sodium
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: vendor/bin/phpunit --testsuite unit
+
+  woocommerce-php81:
+    name: WooCommerce plugin syntax (PHP 8.1, the minimum)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+      - name: Lint every plugin file
+        working-directory: packages/woocommerce-plugin
+        run: find . -name '*.php' -not -path './vendor/*' -not -path './tests/*' -print0 | xargs -0 -n1 php -l
+
   e2e:
     name: Browser tests (Playwright)
     runs-on: ubuntu-latest

@@ -47,6 +47,9 @@ sequenceDiagram
 ### Testing
 PHPUnit with WP test suite + WooCommerce test helpers; Playwright E2E against a dockerized WordPress pointing at a mocked FatooraBridge.
 
+### Implementation status
+Built in `packages/woocommerce-plugin` (see its README for the mapping table). Deviations from the plan above: status updates use polling (Action Scheduler, every 10 minutes and 60 s after sending) until webhooks exist; the sync log is the WooCommerce logger (source `fatoorabridge`) instead of a custom table; refunds are sent as credit notes directly (`POST /api/v1/credit-notes`), the server-side refund policy of §05.6 is not built yet; files are proxied through `admin-post.php` (capability + nonce for merchants, order ownership or order key for shoppers) instead of signed URLs. Tests so far: unit tests with WordPress/WooCommerce stand-ins and contract tests against the real API; the WP test suite and Playwright E2E are open.
+
 ## 2. Laravel SDK
 
 Two packages so custom PHP apps get the same client:

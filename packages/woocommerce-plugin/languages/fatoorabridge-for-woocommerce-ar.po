@@ -1,0 +1,388 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: FatooraBridge for WooCommerce 0.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: fatoorabridge-for-woocommerce\n"
+"Language: ar\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "Select a region"
+msgstr "اختر المنطقة"
+
+msgid "Riyadh"
+msgstr "الرياض"
+
+msgid "Makkah"
+msgstr "مكة المكرمة"
+
+msgid "Madinah"
+msgstr "المدينة المنورة"
+
+msgid "Eastern Province"
+msgstr "المنطقة الشرقية"
+
+msgid "Qassim"
+msgstr "القصيم"
+
+msgid "Asir"
+msgstr "عسير"
+
+msgid "Tabuk"
+msgstr "تبوك"
+
+msgid "Hail"
+msgstr "حائل"
+
+msgid "Northern Borders"
+msgstr "الحدود الشمالية"
+
+msgid "Jazan"
+msgstr "جازان"
+
+msgid "Najran"
+msgstr "نجران"
+
+msgid "Al Bahah"
+msgstr "الباحة"
+
+msgid "Al Jouf"
+msgstr "الجوف"
+
+msgid "VAT number (businesses)"
+msgstr "الرقم الضريبي (للمنشآت)"
+
+msgid "For a tax invoice in your company name. 15 digits, starting and ending with 3."
+msgstr "لإصدار فاتورة ضريبية باسم منشأتك. 15 رقمًا، يبدأ وينتهي بالرقم 3."
+
+msgid "Building number"
+msgstr "رقم المبنى"
+
+msgid "District"
+msgstr "الحي"
+
+msgid "Region"
+msgstr "المنطقة"
+
+msgid "The VAT number must have 15 digits and start and end with 3."
+msgstr "يجب أن يتكون الرقم الضريبي من 15 رقمًا ويبدأ وينتهي بالرقم 3."
+
+msgid "A tax invoice needs the 4-digit building number of your national address."
+msgstr "تتطلب الفاتورة الضريبية رقم المبنى المكوّن من 4 أرقام في عنوانك الوطني."
+
+msgid "A tax invoice needs the district of your national address."
+msgstr "تتطلب الفاتورة الضريبية الحي في عنوانك الوطني."
+
+msgid "A tax invoice needs the region of your national address."
+msgstr "تتطلب الفاتورة الضريبية المنطقة في عنوانك الوطني."
+
+msgid "VAT number (businesses, optional)"
+msgstr "الرقم الضريبي (للمنشآت، اختياري)"
+
+msgid "Building number (optional)"
+msgstr "رقم المبنى (اختياري)"
+
+msgid "The building number has 4 digits."
+msgstr "يتكون رقم المبنى من 4 أرقام."
+
+msgid "District (optional)"
+msgstr "الحي (اختياري)"
+
+msgid "Region (optional)"
+msgstr "المنطقة (اختياري)"
+
+msgid "E-invoice"
+msgstr "الفاتورة الإلكترونية"
+
+msgid "Invoice number:"
+msgstr "رقم الفاتورة:"
+
+msgid "Invoice QR code"
+msgstr "رمز الاستجابة السريعة للفاتورة"
+
+msgid "Download invoice (PDF)"
+msgstr "تنزيل الفاتورة (PDF)"
+
+msgid "E-invoice number: %s"
+msgstr "رقم الفاتورة الإلكترونية: %s"
+
+msgid "This invoice is not available."
+msgstr "هذه الفاتورة غير متاحة."
+
+msgid "This invoice is not available yet."
+msgstr "هذه الفاتورة غير متاحة بعد."
+
+msgid "FatooraBridge is not connected. Enter the API URL and key in WooCommerce → Settings → FatooraBridge."
+msgstr "المنصة غير مربوطة. أدخل رابط واجهة الربط والمفتاح في ووكومرس ← الإعدادات ← FatooraBridge."
+
+msgid "Credit note"
+msgstr "إشعار دائن"
+
+msgid "%1$s %2$s: %3$s"
+msgstr "%1$s %2$s: %3$s"
+
+msgid "E-invoice not issued: %s"
+msgstr "لم تصدر الفاتورة الإلكترونية: %s"
+
+msgid "(request %s)"
+msgstr "(الطلب %s)"
+
+msgid "Issue e-invoices"
+msgstr "إصدار الفواتير الإلكترونية"
+
+msgid "ZATCA e-invoice"
+msgstr "الفاتورة الإلكترونية (الهيئة)"
+
+msgid "Test environment: not a valid tax invoice."
+msgstr "بيئة الاختبار: ليست فاتورة ضريبية صالحة."
+
+msgid "QR code"
+msgstr "رمز الاستجابة السريعة"
+
+msgid "Issue e-invoice"
+msgstr "إصدار الفاتورة الإلكترونية"
+
+msgid "Try again"
+msgstr "إعادة المحاولة"
+
+msgid "Retry sending"
+msgstr "إعادة الإرسال"
+
+msgid "PDF"
+msgstr "PDF"
+
+msgid "XML"
+msgstr "XML"
+
+msgid "No e-invoice for this order yet."
+msgstr "لا توجد فاتورة إلكترونية لهذا الطلب بعد."
+
+msgid "You are not allowed to do this."
+msgstr "لا تملك صلاحية تنفيذ هذا الإجراء."
+
+msgid "Refund"
+msgstr "استرداد"
+
+msgid "This refund has no items and the order has more than one VAT treatment, so the VAT of the refunded amount is unknown. Refund by item instead."
+msgstr "هذا الاسترداد بلا بنود، والطلب يحتوي على أكثر من معاملة ضريبية، فلا يمكن معرفة ضريبة المبلغ المسترد. استرد حسب البنود بدلًا من ذلك."
+
+msgid "The tax class \"%1$s\" (on \"%2$s\") has no VAT treatment yet. Map it in WooCommerce → Settings → FatooraBridge."
+msgstr "فئة الضريبة «%1$s» (في «%2$s») ليس لها معاملة ضريبية بعد. حدّدها في ووكومرس ← الإعدادات ← FatooraBridge."
+
+msgid "No VAT was charged on \"%s\", but its tax class is mapped to the standard rate. Check the product tax status or the tax class mapping."
+msgstr "لم تُحتسب ضريبة القيمة المضافة على «%s» مع أن فئته الضريبية مرتبطة بالنسبة الأساسية. راجع حالة ضريبة المنتج أو ربط الفئة الضريبية."
+
+msgid "WooCommerce charged %2$s%% VAT on \"%1$s\", but its tax class is mapped to %3$s%%. Correct the tax rate or the mapping."
+msgstr "احتسب ووكومرس ضريبة بنسبة %2$s%% على «%1$s»، بينما فئته الضريبية مرتبطة بنسبة %3$s%%. صحّح نسبة الضريبة أو الربط."
+
+msgid "VAT was charged on \"%s\", but its tax class is mapped to a zero-rated, exempt or out-of-scope category."
+msgstr "احتُسبت ضريبة على «%s» مع أن فئته الضريبية مرتبطة بفئة صفرية أو معفاة أو خارج النطاق."
+
+msgid "Orders in %s need an exchange rate to SAR, which this plugin does not set yet. Only SAR orders are issued."
+msgstr "الطلبات بعملة %s تحتاج إلى سعر صرف مقابل الريال، ولا تضبطه هذه الإضافة بعد. تصدر الفواتير للطلبات بالريال فقط."
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "FatooraBridge is not connected yet, so no e-invoices are issued. <a href=\"%s\">Connect your store</a>."
+msgstr "لم يُربط المتجر بالمنصة بعد، لذا لا تصدر فواتير إلكترونية. <a href=\"%s\">اربط متجرك</a>."
+
+msgid "FatooraBridge"
+msgstr "FatooraBridge"
+
+msgid "Connection"
+msgstr "الربط"
+
+msgid "Create an API key in the FatooraBridge dashboard (Developers → API keys). Use a test key until your test invoices pass."
+msgstr "أنشئ مفتاح ربط من لوحة تحكم FatooraBridge (المطورون ← مفاتيح الربط). استخدم مفتاح الاختبار حتى تجتاز فواتيرك التجريبية."
+
+msgid "API URL"
+msgstr "رابط واجهة الربط"
+
+msgid "API key"
+msgstr "مفتاح الربط"
+
+msgid "Saved. Enter a new key to replace it."
+msgstr "محفوظ. أدخل مفتاحًا جديدًا لاستبداله."
+
+msgid "Stored encrypted with your site salts and never shown again."
+msgstr "يُحفظ مشفرًا بمفاتيح موقعك ولا يظهر مرة أخرى."
+
+msgid "Remove the saved key"
+msgstr "حذف المفتاح المحفوظ"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Test connection"
+msgstr "اختبار الربط"
+
+msgid "Not connected."
+msgstr "غير مربوط."
+
+msgid "Issuing"
+msgstr "الإصدار"
+
+msgid "Mode"
+msgstr "الطريقة"
+
+msgid "Automatic, when the order reaches a status below"
+msgstr "تلقائيًا، عند وصول الطلب إلى إحدى الحالات أدناه"
+
+msgid "Manual, from the order screen"
+msgstr "يدويًا، من شاشة الطلب"
+
+msgid "Issue on status"
+msgstr "الإصدار عند الحالة"
+
+msgid "Invoice number prefix"
+msgstr "بادئة رقم الفاتورة"
+
+msgid "Credit note number prefix"
+msgstr "بادئة رقم الإشعار الدائن"
+
+msgid "Payment means"
+msgstr "وسيلة الدفع"
+
+msgid "Default"
+msgstr "الافتراضي"
+
+msgid "Use the default"
+msgstr "استخدم الافتراضي"
+
+msgid "VAT treatment of tax classes"
+msgstr "المعاملة الضريبية لفئات الضريبة"
+
+msgid "Each WooCommerce tax class needs a VAT category. Zero-rated, exempt and out-of-scope categories need the VAT exemption reason code (VATEX-SA-…) that applies to your products; ask your tax advisor if unsure. Orders with an unmapped tax class are not sent."
+msgstr "تحتاج كل فئة ضريبية في ووكومرس إلى فئة ضريبة قيمة مضافة. وتحتاج الفئات الصفرية والمعفاة والخارجة عن النطاق إلى رمز سبب الإعفاء (VATEX-SA-…) المنطبق على منتجاتك؛ استشر مستشارك الضريبي عند الشك. لا تُرسل الطلبات التي فيها فئة غير مرتبطة."
+
+msgid "Tax class"
+msgstr "فئة الضريبة"
+
+msgid "VAT category"
+msgstr "فئة ضريبة القيمة المضافة"
+
+msgid "Rate (%)"
+msgstr "النسبة (%)"
+
+msgid "Exemption reason code"
+msgstr "رمز سبب الإعفاء"
+
+msgid "Exemption reason text"
+msgstr "نص سبب الإعفاء"
+
+msgid "Not mapped"
+msgstr "غير مرتبطة"
+
+msgid "Shipping uses the treatment of"
+msgstr "يُعامل الشحن ضريبيًا مثل"
+
+msgid "Checkout"
+msgstr "إتمام الطلب"
+
+msgid "Business buyers"
+msgstr "المشترون من المنشآت"
+
+msgid "Ask for the VAT number and national address at checkout (optional for shoppers). Orders with a VAT number get a standard tax invoice, the others a simplified one."
+msgstr "اطلب الرقم الضريبي والعنوان الوطني عند إتمام الطلب (اختياري للمشتري). الطلبات التي تحمل رقمًا ضريبيًا تصدر لها فاتورة ضريبية، والبقية فاتورة ضريبية مبسطة."
+
+msgid "Enter the API URL and key first."
+msgstr "أدخل رابط واجهة الربط والمفتاح أولًا."
+
+msgid "Connected. This key issues documents in the %s environment."
+msgstr "تم الربط. يصدر هذا المفتاح المستندات في بيئة %s."
+
+msgid "live"
+msgstr "التشغيل الفعلي"
+
+msgid "test"
+msgstr "الاختبار"
+
+msgid "Connection failed (%1$s): %2$s"
+msgstr "تعذّر الربط (%1$s): %2$s"
+
+msgid "Standard"
+msgstr "القياسية"
+
+msgid "S: Standard rate"
+msgstr "S: النسبة الأساسية"
+
+msgid "Z: Zero rated"
+msgstr "Z: النسبة الصفرية"
+
+msgid "E: Exempt"
+msgstr "E: معفاة"
+
+msgid "O: Out of scope"
+msgstr "O: خارج النطاق"
+
+msgid "10: Cash"
+msgstr "10: نقدًا"
+
+msgid "30: Credit transfer"
+msgstr "30: تحويل دائن"
+
+msgid "42: Payment to bank account"
+msgstr "42: دفع إلى حساب بنكي"
+
+msgid "48: Bank card"
+msgstr "48: بطاقة بنكية"
+
+msgid "1: Not defined"
+msgstr "1: غير محددة"
+
+msgid "Not issued"
+msgstr "لم تصدر"
+
+msgid "Sending"
+msgstr "قيد الإرسال"
+
+msgid "Needs attention"
+msgstr "تحتاج إلى إجراء"
+
+msgid "Queued"
+msgstr "في الانتظار"
+
+msgid "Failed validation"
+msgstr "لم تجتز التحقق"
+
+msgid "Signed"
+msgstr "موقّعة"
+
+msgid "Sent to ZATCA"
+msgstr "أُرسلت إلى الهيئة"
+
+msgid "Reported"
+msgstr "تم الإبلاغ"
+
+msgid "Reported with warnings"
+msgstr "تم الإبلاغ مع ملاحظات"
+
+msgid "Cleared"
+msgstr "معتمدة"
+
+msgid "Cleared with warnings"
+msgstr "معتمدة مع ملاحظات"
+
+msgid "Rejected by ZATCA"
+msgstr "رفضتها الهيئة"
+
+msgid "Retrying"
+msgstr "إعادة المحاولة"
+
+msgid "Sending failed"
+msgstr "تعذّر الإرسال"
+
+msgid "Cancelled"
+msgstr "ملغاة"
+
+msgid "%d order queued for an e-invoice."
+msgid_plural "%d orders queued for e-invoices."
+msgstr[0] "لم يُضف أي طلب لإصدار فاتورة إلكترونية."
+msgstr[1] "أُضيف طلب واحد لإصدار فاتورة إلكترونية."
+msgstr[2] "أُضيف طلبان لإصدار فواتير إلكترونية."
+msgstr[3] "أُضيفت %d طلبات لإصدار فواتير إلكترونية."
+msgstr[4] "أُضيف %d طلبًا لإصدار فواتير إلكترونية."
+msgstr[5] "أُضيف %d طلب لإصدار فواتير إلكترونية."
+

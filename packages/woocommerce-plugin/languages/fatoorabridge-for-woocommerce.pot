@@ -1,0 +1,382 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: FatooraBridge for WooCommerce 0.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: fatoorabridge-for-woocommerce\n"
+
+msgid "Select a region"
+msgstr ""
+
+msgid "Riyadh"
+msgstr ""
+
+msgid "Makkah"
+msgstr ""
+
+msgid "Madinah"
+msgstr ""
+
+msgid "Eastern Province"
+msgstr ""
+
+msgid "Qassim"
+msgstr ""
+
+msgid "Asir"
+msgstr ""
+
+msgid "Tabuk"
+msgstr ""
+
+msgid "Hail"
+msgstr ""
+
+msgid "Northern Borders"
+msgstr ""
+
+msgid "Jazan"
+msgstr ""
+
+msgid "Najran"
+msgstr ""
+
+msgid "Al Bahah"
+msgstr ""
+
+msgid "Al Jouf"
+msgstr ""
+
+msgid "VAT number (businesses)"
+msgstr ""
+
+msgid "For a tax invoice in your company name. 15 digits, starting and ending with 3."
+msgstr ""
+
+msgid "Building number"
+msgstr ""
+
+msgid "District"
+msgstr ""
+
+msgid "Region"
+msgstr ""
+
+msgid "The VAT number must have 15 digits and start and end with 3."
+msgstr ""
+
+msgid "A tax invoice needs the 4-digit building number of your national address."
+msgstr ""
+
+msgid "A tax invoice needs the district of your national address."
+msgstr ""
+
+msgid "A tax invoice needs the region of your national address."
+msgstr ""
+
+msgid "VAT number (businesses, optional)"
+msgstr ""
+
+msgid "Building number (optional)"
+msgstr ""
+
+msgid "The building number has 4 digits."
+msgstr ""
+
+msgid "District (optional)"
+msgstr ""
+
+msgid "Region (optional)"
+msgstr ""
+
+msgid "E-invoice"
+msgstr ""
+
+msgid "Invoice number:"
+msgstr ""
+
+msgid "Invoice QR code"
+msgstr ""
+
+msgid "Download invoice (PDF)"
+msgstr ""
+
+msgid "E-invoice number: %s"
+msgstr ""
+
+msgid "This invoice is not available."
+msgstr ""
+
+msgid "This invoice is not available yet."
+msgstr ""
+
+msgid "FatooraBridge is not connected. Enter the API URL and key in WooCommerce → Settings → FatooraBridge."
+msgstr ""
+
+msgid "Credit note"
+msgstr ""
+
+msgid "%1$s %2$s: %3$s"
+msgstr ""
+
+msgid "E-invoice not issued: %s"
+msgstr ""
+
+msgid "(request %s)"
+msgstr ""
+
+msgid "Issue e-invoices"
+msgstr ""
+
+msgid "ZATCA e-invoice"
+msgstr ""
+
+msgid "Test environment: not a valid tax invoice."
+msgstr ""
+
+msgid "QR code"
+msgstr ""
+
+msgid "Issue e-invoice"
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Retry sending"
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
+msgid "XML"
+msgstr ""
+
+msgid "No e-invoice for this order yet."
+msgstr ""
+
+msgid "You are not allowed to do this."
+msgstr ""
+
+msgid "Refund"
+msgstr ""
+
+msgid "This refund has no items and the order has more than one VAT treatment, so the VAT of the refunded amount is unknown. Refund by item instead."
+msgstr ""
+
+msgid "The tax class \"%1$s\" (on \"%2$s\") has no VAT treatment yet. Map it in WooCommerce → Settings → FatooraBridge."
+msgstr ""
+
+msgid "No VAT was charged on \"%s\", but its tax class is mapped to the standard rate. Check the product tax status or the tax class mapping."
+msgstr ""
+
+msgid "WooCommerce charged %2$s%% VAT on \"%1$s\", but its tax class is mapped to %3$s%%. Correct the tax rate or the mapping."
+msgstr ""
+
+msgid "VAT was charged on \"%s\", but its tax class is mapped to a zero-rated, exempt or out-of-scope category."
+msgstr ""
+
+msgid "Orders in %s need an exchange rate to SAR, which this plugin does not set yet. Only SAR orders are issued."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "FatooraBridge is not connected yet, so no e-invoices are issued. <a href=\"%s\">Connect your store</a>."
+msgstr ""
+
+msgid "FatooraBridge"
+msgstr ""
+
+msgid "Connection"
+msgstr ""
+
+msgid "Create an API key in the FatooraBridge dashboard (Developers → API keys). Use a test key until your test invoices pass."
+msgstr ""
+
+msgid "API URL"
+msgstr ""
+
+msgid "API key"
+msgstr ""
+
+msgid "Saved. Enter a new key to replace it."
+msgstr ""
+
+msgid "Stored encrypted with your site salts and never shown again."
+msgstr ""
+
+msgid "Remove the saved key"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Test connection"
+msgstr ""
+
+msgid "Not connected."
+msgstr ""
+
+msgid "Issuing"
+msgstr ""
+
+msgid "Mode"
+msgstr ""
+
+msgid "Automatic, when the order reaches a status below"
+msgstr ""
+
+msgid "Manual, from the order screen"
+msgstr ""
+
+msgid "Issue on status"
+msgstr ""
+
+msgid "Invoice number prefix"
+msgstr ""
+
+msgid "Credit note number prefix"
+msgstr ""
+
+msgid "Payment means"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Use the default"
+msgstr ""
+
+msgid "VAT treatment of tax classes"
+msgstr ""
+
+msgid "Each WooCommerce tax class needs a VAT category. Zero-rated, exempt and out-of-scope categories need the VAT exemption reason code (VATEX-SA-…) that applies to your products; ask your tax advisor if unsure. Orders with an unmapped tax class are not sent."
+msgstr ""
+
+msgid "Tax class"
+msgstr ""
+
+msgid "VAT category"
+msgstr ""
+
+msgid "Rate (%)"
+msgstr ""
+
+msgid "Exemption reason code"
+msgstr ""
+
+msgid "Exemption reason text"
+msgstr ""
+
+msgid "Not mapped"
+msgstr ""
+
+msgid "Shipping uses the treatment of"
+msgstr ""
+
+msgid "Checkout"
+msgstr ""
+
+msgid "Business buyers"
+msgstr ""
+
+msgid "Ask for the VAT number and national address at checkout (optional for shoppers). Orders with a VAT number get a standard tax invoice, the others a simplified one."
+msgstr ""
+
+msgid "Enter the API URL and key first."
+msgstr ""
+
+msgid "Connected. This key issues documents in the %s environment."
+msgstr ""
+
+msgid "live"
+msgstr ""
+
+msgid "test"
+msgstr ""
+
+msgid "Connection failed (%1$s): %2$s"
+msgstr ""
+
+msgid "Standard"
+msgstr ""
+
+msgid "S: Standard rate"
+msgstr ""
+
+msgid "Z: Zero rated"
+msgstr ""
+
+msgid "E: Exempt"
+msgstr ""
+
+msgid "O: Out of scope"
+msgstr ""
+
+msgid "10: Cash"
+msgstr ""
+
+msgid "30: Credit transfer"
+msgstr ""
+
+msgid "42: Payment to bank account"
+msgstr ""
+
+msgid "48: Bank card"
+msgstr ""
+
+msgid "1: Not defined"
+msgstr ""
+
+msgid "Not issued"
+msgstr ""
+
+msgid "Sending"
+msgstr ""
+
+msgid "Needs attention"
+msgstr ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Failed validation"
+msgstr ""
+
+msgid "Signed"
+msgstr ""
+
+msgid "Sent to ZATCA"
+msgstr ""
+
+msgid "Reported"
+msgstr ""
+
+msgid "Reported with warnings"
+msgstr ""
+
+msgid "Cleared"
+msgstr ""
+
+msgid "Cleared with warnings"
+msgstr ""
+
+msgid "Rejected by ZATCA"
+msgstr ""
+
+msgid "Retrying"
+msgstr ""
+
+msgid "Sending failed"
+msgstr ""
+
+msgid "Cancelled"
+msgstr ""
+
+msgid "%d order queued for an e-invoice."
+msgid_plural "%d orders queued for e-invoices."
+msgstr[0] ""
+msgstr[1] ""
+
