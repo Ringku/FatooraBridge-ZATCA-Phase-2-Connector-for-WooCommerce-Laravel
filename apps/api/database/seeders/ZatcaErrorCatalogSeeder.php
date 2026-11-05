@@ -10,8 +10,8 @@ use Illuminate\Support\Str;
  * Merchant-facing explanations of ZATCA codes seen in the official Sandbox API 2.1.0 files
  * (docs/zatca-sources/zatca-api-sandbox-2.1.0.md) and in our live sandbox runs. The codes are
  * ZATCA's; the cause/fix texts are ours, so every entry is `verified=false` and is shown as
- * "FatooraBridge interpretation" until checked against official guidance. Arabic texts are
- * left empty rather than machine-translated.
+ * "FatooraBridge interpretation" until checked against official guidance. The Arabic texts are
+ * our own explanations too (not ZATCA wording) and use the terms of ZATCA's Arabic pages.
  */
 class ZatcaErrorCatalogSeeder extends Seeder
 {
@@ -29,6 +29,19 @@ class ZatcaErrorCatalogSeeder extends Seeder
             ['Invalid-CSR', 'Certificate signing request not accepted', 'ZATCA could not accept the CSR generated for this EGS unit.', 'Check the business and EGS details in the onboarding wizard and generate a new CSR.', 'API 2.1.0 onboarding'],
         ];
 
+        // Arabic texts: [title, cause, fix].
+        $arabic = [
+            'invalid-invoice-hash' => ['تجزئة الفاتورة لا تطابق الفاتورة', 'التجزئة المرسلة مع الفاتورة تختلف عن التجزئة التي احتسبتها الهيئة من ملف XML، وغالبًا يحدث ذلك عند تعديل الملف بعد توقيعه.', 'لا تعدّل ملف XML بعد توقيعه. تواصل مع الدعم مع ذكر معرّف المستند؛ فالمنصة تعيد إرسال الملف الموقّع المحفوظ فقط.'],
+            'invoiceHash_QRCODE_INVALID' => ['تجزئة رمز QR لا تطابق الفاتورة', 'تجزئة الفاتورة داخل رمز QR (الحقل 6) تختلف عن تجزئة الفاتورة.', 'يجب إنشاء رمز QR من الفاتورة الموقّعة. تواصل مع الدعم مع ذكر معرّف المستند.'],
+            'invoiceTimeStamp_QRCODE_INVALID' => ['الطابع الزمني في رمز QR لا يطابق الفاتورة', 'الطابع الزمني في رمز QR (الحقل 3) يختلف عن تاريخ إصدار الفاتورة ووقته.', 'تواصل مع الدعم مع ذكر معرّف المستند؛ يجب أن يساوي الطابع الزمني تاريخ الإصدار ووقته.'],
+            'BR-KSA-98' => ['الإبلاغ عن الفاتورة المبسطة متأخر', 'تتوقع الهيئة الإبلاغ عن الفواتير المبسطة خلال 24 ساعة من إصدارها.', 'تأكد من إرسال المستندات فور إصدارها، وراجع حالة قائمة الإرسال إن تكرر ذلك.'],
+            'BR-CO-17' => ['ملاحظة على احتساب مبلغ الضريبة', 'أعادت الهيئة احتساب مبلغ ضريبة إحدى الفئات ووجدت فرقًا عن الفاتورة.', 'راجع مبالغ البنود ونسب الضريبة في الطلب الأصلي.'],
+            'BR-KSA-51' => ['ملاحظة على مبلغ البند شامل الضريبة', 'أعادت الهيئة احتساب مبلغ أحد البنود شاملًا الضريبة ووجدت فرقًا.', 'راجع الكميات والأسعار والخصومات في البند المعني.'],
+            'Missing-ComplianceSteps' => ['فحوصات الامتثال غير مكتملة', 'طُلب معرّف ختم التشفير للإنتاج قبل اجتياز جميع فحوصات الامتثال المطلوبة.', 'أكمل فحوصات الامتثال في معالج التسجيل، ثم اطلب معرّف ختم التشفير للإنتاج مجددًا.'],
+            'Invalid-OTP' => ['رمز التحقق غير مقبول', 'رمز التحقق لمرة واحدة من بوابة «فاتورة» غير صحيح أو انتهت صلاحيته.', 'أنشئ رمز تحقق جديدًا من بوابة «فاتورة» وأدخله خلال مدة صلاحيته.'],
+            'Invalid-CSR' => ['طلب توقيع الشهادة غير مقبول', 'لم تتمكن الهيئة من قبول طلب توقيع الشهادة (CSR) المُنشأ لوحدة الفوترة هذه.', 'راجع بيانات المنشأة ووحدة الفوترة في معالج التسجيل وأنشئ طلبًا جديدًا.'],
+        ];
+
         foreach ($entries as [$code, $title, $cause, $fix, $reference]) {
             $existing = DB::table('zatca_error_catalog')->where('source', 'zatca_api')->where('code', $code)->value('id');
             DB::table('zatca_error_catalog')->updateOrInsert(['source' => 'zatca_api', 'code' => $code], [
@@ -37,6 +50,9 @@ class ZatcaErrorCatalogSeeder extends Seeder
                 'title_en' => $title,
                 'cause_en' => $cause,
                 'fix_en' => $fix,
+                'title_ar' => $arabic[$code][0] ?? null,
+                'cause_ar' => $arabic[$code][1] ?? null,
+                'fix_ar' => $arabic[$code][2] ?? null,
                 'doc_reference' => $reference,
                 'created_at' => now(),
                 'updated_at' => now(),

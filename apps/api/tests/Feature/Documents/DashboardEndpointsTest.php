@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Documents;
 
+use App\Models\User;
 use App\Modules\Tenancy\Domain\Models\Organization;
+use App\Modules\ZatcaGateway\Contracts\ErrorCatalog;
 use Database\Seeders\TaxCategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -174,7 +176,7 @@ class DashboardEndpointsTest extends TestCase
             'id' => (string) Str::uuid7(), 'source' => 'zatca_api', 'code' => 'TEST-CODE', 'verified' => false,
             'title_en' => 'English title', 'title_ar' => 'عنوان عربي', 'created_at' => now(), 'updated_at' => now(),
         ]);
-        $catalog = app(\App\Modules\ZatcaGateway\Contracts\ErrorCatalog::class);
+        $catalog = app(ErrorCatalog::class);
 
         $this->assertSame('English title', $catalog->explain('zatca_api', 'TEST-CODE')['title']);
 
@@ -184,7 +186,7 @@ class DashboardEndpointsTest extends TestCase
         $this->assertSame('عنوان عربي', $catalog->explain('zatca_api', 'TEST-CODE')['title']);
     }
 
-    private function owner(): \App\Models\User
+    private function owner(): User
     {
         return $this->org->users()->firstOrFail();
     }

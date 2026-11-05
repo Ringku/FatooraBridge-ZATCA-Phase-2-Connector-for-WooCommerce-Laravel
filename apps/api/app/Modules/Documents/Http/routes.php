@@ -19,6 +19,7 @@ Route::prefix('api/v1')->middleware(['api', 'api.key', 'throttle:public-api'])->
     Route::get('invoices/{id}/qr', [DocumentFileController::class, 'qr'])->whereUuid('id')->middleware('api.scope:invoices:read');
     Route::get('invoices/{id}/qr.svg', [DocumentFileController::class, 'qrSvg'])->whereUuid('id')->middleware('api.scope:invoices:read');
     Route::get('invoices/{id}/xml', [DocumentFileController::class, 'xml'])->whereUuid('id')->middleware('api.scope:invoices:read');
+    Route::get('invoices/{id}/pdf', [DocumentFileController::class, 'pdf'])->whereUuid('id')->middleware('api.scope:invoices:read');
 
     // Dry run: nothing is stored or sent. Stricter limit because the SDK run is expensive.
     Route::post('validate', [ValidationController::class, 'validateDraft'])->middleware(['api.scope:validate', 'throttle:validate']);
@@ -35,5 +36,6 @@ Route::prefix('app')->middleware(['api', 'auth:sanctum', 'tenant.session', 'mfa.
         Route::get('documents/{id}/validation', [DashboardValidationController::class, 'show'])->whereUuid('id');
         Route::get('documents/{id}/qr.svg', [DashboardDocumentFileController::class, 'qrSvg'])->whereUuid('id');
         Route::get('documents/{id}/xml', [DashboardDocumentFileController::class, 'xml'])->whereUuid('id');
+        Route::get('documents/{id}/pdf', [DashboardDocumentFileController::class, 'pdf'])->whereUuid('id');
     });
 });

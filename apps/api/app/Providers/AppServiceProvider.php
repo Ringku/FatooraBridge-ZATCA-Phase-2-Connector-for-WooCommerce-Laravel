@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Modules\Documents\Infrastructure\ArtifactStore;
+use App\Modules\Documents\Pdf\ChromePdfRenderer;
+use App\Modules\Documents\Pdf\GotenbergPdfRenderer;
+use App\Modules\Documents\Pdf\PdfRenderer;
 use App\Modules\Integrations\Domain\ApiKeyPrincipal;
 use App\Modules\Platform\Contracts\SecretVault;
 use App\Modules\Platform\Infrastructure\EnvelopeSecretVault;
@@ -24,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(TenantContext::class);
 
         $this->app->bind(ArtifactStore::class, fn () => new ArtifactStore((string) config('fatoora.artifacts.disk')));
+
+        $this->app->bind(PdfRenderer::class, fn () => config('fatoora.pdf.driver') === 'chrome'
+            ? new ChromePdfRenderer(config('fatoora.pdf.chrome_binary'), (int) config('fatoora.pdf.timeout_seconds'))
+            : new GotenbergPdfRenderer((string) config('fatoora.pdf.gotenberg_url'), (int) config('fatoora.pdf.timeout_seconds')));
 
         $this->app->bind(SecretVault::class, fn ($app) => new EnvelopeSecretVault(
             $app->make(TenantContext::class),

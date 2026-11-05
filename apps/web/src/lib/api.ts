@@ -160,4 +160,9 @@ export const api = {
     const response = await send('GET', path)
     return { text: await response.text(), headers: response.headers }
   },
+
+  async blob(path: string): Promise<{ blob: Blob; headers: Headers }> {
+    const response = await send('GET', path)
+    return { blob: await response.blob(), headers: response.headers }
+  },
 }

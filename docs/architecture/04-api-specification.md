@@ -24,7 +24,7 @@ API key prefix encodes environment: a `fb_test_` key can only reach sandbox/simu
 | `POST /api/v1/invoices/{id}/retry` | `invoices:submit` | Only from `FAILED` (409 `SUBMISSION_NOT_RETRYABLE` otherwise); starts a new retry round with the identical signed XML |
 | `GET /api/v1/invoices/{id}/submission` | `invoices:read` | Channel, status, attempts with ZATCA codes/messages verbatim plus catalog explanation (`label: "FatooraBridge interpretation"` when unverified) |
 | `GET /api/v1/invoices/{id}/xml` | `invoices:read` | ZATCA-cleared XML once cleared, else the signed XML; `?variant=signed` forces ours; header `X-Fatoora-Xml-Variant` (signed URL redirect: later) |
-| `GET /api/v1/invoices/{id}/pdf?lang=ar|en|bilingual` | `invoices:read` | 302 signed URL |
+| `GET /api/v1/invoices/{id}/pdf` | `invoices:read` | `application/pdf`, bilingual (Arabic first). 409 `DOCUMENT_NOT_SIGNED` before signing, 503 `PDF_UNAVAILABLE` while the renderer is down. Single-language variants and signed URLs are not built yet |
 | `GET /api/v1/invoices/{id}/qr` | `invoices:read` | `{qr, profile, tags}` once signed (409 `DOCUMENT_NOT_SIGNED` before) |
 | `GET /api/v1/invoices/{id}/qr.svg` | `invoices:read` | QR image (SVG) |
 | `GET /api/v1/invoices/{id}/timeline` | `invoices:read` | Ordered technical events |

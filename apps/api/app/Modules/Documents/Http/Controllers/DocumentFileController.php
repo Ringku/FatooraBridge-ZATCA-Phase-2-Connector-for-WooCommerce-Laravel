@@ -10,6 +10,8 @@ use App\Modules\ComplianceEngine\Qr\Tlv;
 use App\Modules\Documents\Domain\Models\Document;
 use App\Modules\Documents\Domain\Services\CanonicalDocumentFactory;
 use App\Modules\Documents\Infrastructure\ArtifactStore;
+use App\Modules\Documents\Pdf\InvoicePdf;
+use App\Modules\Documents\Pdf\PdfRenderingFailed;
 use App\Support\Http\ApiException;
 use App\Support\Http\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Signed XML and QR code of an invoice. Available once the document is signed.
+ * Signed XML, PDF and QR code of an invoice. Available once the document is signed.
  */
 class DocumentFileController extends Controller
 {
@@ -71,6 +73,26 @@ class DocumentFileController extends Controller
             'Content-Disposition' => 'attachment; filename="'.XmlEngine::fileName($canonical->fromModel($document)).'"',
             'X-Content-Type-Options' => 'nosniff',
             'X-Fatoora-Xml-Variant' => $variant,
+        ]);
+    }
+
+    /** Bilingual PDF built from the signed document; the QR code follows the cleared XML once cleared. */
+    public function pdf(string $id, InvoicePdf $pdf): Response
+    {
+        $document = $this->signed($id);
+        try {
+            $bytes = $pdf->pdf($document);
+        } catch (PdfRenderingFailed $e) {
+            report($e);
+
+            throw new ApiException('PDF_UNAVAILABLE', 'The PDF could not be generated right now. Retry later.', 503);
+        }
+
+        return new Response($bytes, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$pdf->fileName($document).'"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

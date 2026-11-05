@@ -10,6 +10,7 @@ use App\Modules\ComplianceEngine\Contracts\Validation\ValidationIssue;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationLayer;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationPipeline;
 use App\Modules\ComplianceEngine\Contracts\Validation\ValidationReport;
+use App\Modules\ComplianceEngine\Validation\IssueLocalizer;
 use App\Modules\Documents\Application\Actions\CreateDocument;
 use App\Modules\Documents\Domain\Models\Document;
 use App\Modules\Documents\Http\Requests\CreateInvoiceRequest;
@@ -27,7 +28,7 @@ class ValidationController extends Controller
     protected ?DocumentType $documentType = DocumentType::Invoice;
 
     /** POST /api/v1/validate: same body as POST /api/v1/invoices; ?sdk=1 adds the official SDK. */
-    public function validateDraft(CreateInvoiceRequest $request, CreateDocument $create, ValidationPipeline $pipeline): JsonResponse
+    public function validateDraft(CreateInvoiceRequest $request, CreateDocument $create, ValidationPipeline $pipeline, IssueLocalizer $localizer): JsonResponse
     {
         try {
             $report = $pipeline->validate($create->draft($request->toData()), $request->boolean('sdk'));
@@ -47,11 +48,11 @@ class ValidationController extends Controller
             ))]);
         }
 
-        return ApiResponse::ok($report->toArray());
+        return ApiResponse::ok($localizer->localizeReport($report->toArray()));
     }
 
     /** GET /api/v1/invoices/{id}/validation: the latest stored result of each layer. */
-    public function show(string $id): JsonResponse
+    public function show(string $id, IssueLocalizer $localizer): JsonResponse
     {
         $document = Document::query()
             ->when($this->documentType, fn ($q, DocumentType $type) => $q->where('document_type', $type))
@@ -79,7 +80,7 @@ class ValidationController extends Controller
                 'validator_version' => $result->validator_version,
                 'note' => $result->note,
                 'validated_at' => $result->created_at,
-                'issues' => $errors->get($result->id, collect())->map(fn (object $issue) => [
+                'issues' => $localizer->localizeAll($errors->get($result->id, collect())->map(fn (object $issue) => [
                     'code' => $issue->code,
                     'field' => $issue->field,
                     'message' => $issue->message,
@@ -87,7 +88,7 @@ class ValidationController extends Controller
                     'solution' => $issue->solution,
                     'source' => $issue->source,
                     'reference' => $issue->reference,
-                ])->values()->all(),
+                ])->values()->all()),
             ])->all(),
         ]);
     }

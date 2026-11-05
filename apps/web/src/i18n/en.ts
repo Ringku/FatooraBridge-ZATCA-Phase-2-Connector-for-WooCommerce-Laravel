@@ -323,6 +323,7 @@ const en = {
     timeline: 'Timeline',
     qrTitle: 'QR code',
     qrUnavailable: 'The code appears once the document is signed.',
+    downloadPdf: 'Download PDF',
     downloadXml: 'Download XML',
     xmlCleared: 'Cleared by ZATCA',
     xmlSigned: 'Signed version',

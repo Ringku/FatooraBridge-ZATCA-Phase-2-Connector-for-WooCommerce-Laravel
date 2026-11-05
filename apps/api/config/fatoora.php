@@ -96,6 +96,18 @@ return [
         'disk' => env('FATOORA_ARTIFACT_DISK', 'local'),
     ],
 
+    /*
+    | Invoice PDF (docs/architecture/01 §PDF): HTML rendered by headless Chromium, so Arabic is
+    | shaped correctly. Production uses the Gotenberg sidecar; "chrome" runs a local Chrome or
+    | Chromium binary for development machines without Docker.
+    */
+    'pdf' => [
+        'driver' => env('FATOORA_PDF_DRIVER', 'gotenberg'), // gotenberg | chrome
+        'gotenberg_url' => env('FATOORA_GOTENBERG_URL', 'http://127.0.0.1:3001'),
+        'chrome_binary' => env('FATOORA_CHROME_BINARY'),
+        'timeout_seconds' => (int) env('FATOORA_PDF_TIMEOUT', 30),
+    ],
+
     'xml' => [
         // Used only when a document has no compliance version yet; see ComplianceVersionSeeder.
         'default_mapper' => 'zatca-ubl-1.2',

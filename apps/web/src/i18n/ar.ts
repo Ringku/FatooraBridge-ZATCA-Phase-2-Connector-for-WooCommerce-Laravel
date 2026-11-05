@@ -341,6 +341,7 @@ const ar = {
     timeline: 'السجل الزمني',
     qrTitle: 'رمز الاستجابة السريعة',
     qrUnavailable: 'يظهر الرمز بعد توقيع الفاتورة.',
+    downloadPdf: 'تنزيل PDF',
     downloadXml: 'تنزيل XML',
     xmlCleared: 'النسخة المعتمدة من الهيئة',
     xmlSigned: 'النسخة الموقّعة',

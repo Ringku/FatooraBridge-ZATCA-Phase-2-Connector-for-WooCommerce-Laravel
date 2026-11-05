@@ -1,4 +1,4 @@
-import { ArrowClockwiseIcon, ArrowRightIcon, DownloadSimpleIcon, PaperPlaneTiltIcon } from '@phosphor-icons/react'
+import { ArrowClockwiseIcon, ArrowRightIcon, DownloadSimpleIcon, FilePdfIcon, PaperPlaneTiltIcon } from '@phosphor-icons/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
@@ -89,7 +89,7 @@ function DocumentView({ document }: { document: Document }) {
       void refreshAll()
     },
   })
-  const download = useMutation({ mutationFn: () => downloadXml(document) })
+  const download = useMutation({ mutationFn: (file: 'pdf' | 'xml') => downloadFile(document, file) })
   const actionError = submit.error ?? retry.error ?? download.error
 
   return (
@@ -113,9 +113,14 @@ function DocumentView({ document }: { document: Document }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {signed && (
-            <Button icon={<DownloadSimpleIcon className="size-4" />} onClick={() => download.mutate()} loading={download.isPending}>
-              {t('document.downloadXml')}
-            </Button>
+            <>
+              <Button icon={<FilePdfIcon className="size-4" />} onClick={() => download.mutate('pdf')} loading={download.isPending && download.variables === 'pdf'}>
+                {t('document.downloadPdf')}
+              </Button>
+              <Button icon={<DownloadSimpleIcon className="size-4" />} onClick={() => download.mutate('xml')} loading={download.isPending && download.variables === 'xml'}>
+                {t('document.downloadXml')}
+              </Button>
+            </>
           )}
           {can('documents.submit') && document.status === 'SIGNED' && (
             <Button variant="primary" icon={<PaperPlaneTiltIcon className="size-4 flip-rtl" />} onClick={() => submit.mutate()} loading={submit.isPending}>
@@ -307,11 +312,11 @@ function ValidationIssues({ report, error }: { report: ValidationReport | undefi
   )
 }
 
-async function downloadXml(document: Document): Promise<void> {
-  const { text, headers } = await api.text(`/app/documents/${document.id}/xml`)
+async function downloadFile(document: Document, file: 'pdf' | 'xml'): Promise<void> {
+  const { blob, headers } = await api.blob(`/app/documents/${document.id}/${file}`)
   const disposition = headers.get('Content-Disposition') ?? ''
-  const name = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? `${document.number}.xml`
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/xml' }))
+  const name = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? `${document.number}.${file}`
+  const url = URL.createObjectURL(blob)
   const link = window.document.createElement('a')
   link.href = url
   link.download = name
